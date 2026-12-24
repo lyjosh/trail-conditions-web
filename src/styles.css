@@ -186,3 +186,11 @@ dialog::backdrop { background: #14291ec0; }
   .explore-grid > .map-shell { grid-row: 1; }
   .explore-panel { max-height: none; }
 }
+
+.terrain-controls { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 66px); display: grid; gap: 7px; justify-items: start; }
+.terrain-segments { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.terrain-segments button { display: inline-flex; align-items: center; gap: 5px; padding-inline: 10px; }
+.terrain-segments button[aria-pressed="true"] { background: var(--forest); color: var(--on-forest); }
+.terrain-segments button:disabled { opacity: .55; }
+.pitch-control { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: .75rem; border: 1px solid var(--line); color: var(--ink); background: var(--surface); border-radius: 7px; box-shadow: var(--shadow); }
+.pitch-control input { width: clamp(65px, 12vw, 102px); accent-color: var(--forest); }

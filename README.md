@@ -18,3 +18,5 @@ To start both repositories in Docker Compose, clone the two checkouts alongside 
 ## Basemap
 
 The default map uses USGS Topo raster tiles with MapLibre pan, zoom, rotation and attribution. Set `VITE_BASEMAP_TILES`, `VITE_BASEMAP_ATTRIBUTION`, and optionally `VITE_BASEMAP_TILE_SIZE` for another provider. The tile template must support browser requests from the web origin. [USGS Topo service](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer)
+
+Switch to 3D to enable actual MapLibre terrain and hillshade, then adjust pitch. The USGS basemap supplies cartographic contours where its tiles include them. Mapzen Terrarium is the default elevation source. Change `VITE_TERRAIN_TILES`, `VITE_TERRAIN_ENCODING` (`terrarium` or `mapbox`), and `VITE_TERRAIN_ATTRIBUTION` together for another DEM provider, or set the tile template to `off` to disable terrain. Tile failure falls back to 2D. [MapLibre terrain](https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/) · [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
