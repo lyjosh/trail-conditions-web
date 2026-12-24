@@ -61,3 +61,49 @@ test('selects actual routes and focuses mapped points', async ({ page }) => {
     await expect(summit).toHaveAttribute('aria-pressed', 'true', { timeout: 800 })
   }).toPass({ timeout: 5000 })
 })
+
+
+test('shows the published trail statistics, source and signed-out trip entry', async ({ page }) => {
+  await page.goto('/trails/hurricane-hill')
+  await expect(page.getByRole('heading', { name: 'Hurricane Hill' })).toBeVisible()
+  const stats = page.getByRole('region', { name: 'Trail statistics' })
+  await expect(stats.getByText('3.2 mi', { exact: true })).toBeVisible()
+  await stats.getByRole('button', { name: 'Kilometers and meters' }).click()
+  await expect(stats.getByText('5.2 km', { exact: true })).toBeVisible()
+  await expect(stats.getByText('213 m', { exact: true })).toBeVisible()
+  await expect(stats.getByText('Out & back', { exact: true })).toBeVisible()
+  await expect(stats.getByRole('link', { name: 'Washington RCO Trails Database' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Map of Hurricane Hill' })).toHaveAttribute('data-map-ready', 'true', { timeout: 25_000 })
+  await page.getByRole('link', { name: 'Sign in to plan' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+
+test('registers, signs in to continue a trip, saves preferences and signs out', async ({ page }) => {
+  const email = `trailmark-${Date.now()}@example.com`
+  const password = 'bring layers to the mountain'
+  await page.goto('/register')
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
+  await page.getByLabel('New password').fill(password)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('status')).toContainText('Registration request accepted')
+
+  await page.goto('/trails/nisqually-vista')
+  await page.getByRole('link', { name: 'Sign in to plan' }).click()
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/trips\?trail=nisqually-vista$/)
+  await expect(page.getByRole('heading', { name: 'Nisqually Vista Trail' })).toBeVisible()
+  await page.getByRole('link', { name: 'Account', exact: true }).click()
+  await page.getByLabel('Display name').fill('Trail Tester')
+  await page.getByLabel('Distance and elevation').selectOption('metric')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByText('Preferences saved.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Display name')).toHaveValue('Trail Tester')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goto('/settings')
+  await expect(page).toHaveURL(/\/login$/)
+})

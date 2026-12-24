@@ -177,7 +177,6 @@ export function VerifyEmailPage() {
 export function SettingsPage() {
   const { data: account } = useQuery(accountQuery)
   const client = useQueryClient()
-  const navigate = useNavigate()
   const update = useMutation({
     mutationFn: accounts.update,
     onSuccess: (data) => client.setQueryData(accountQuery.queryKey, data),
@@ -187,7 +186,6 @@ export function SettingsPage() {
     onSuccess: async () => {
       await client.cancelQueries({ queryKey: accountQuery.queryKey })
       client.setQueryData(accountQuery.queryKey, null)
-      void navigate('/', { replace: true })
     },
   })
   const resend = useMutation({ mutationFn: accounts.requestVerification })
