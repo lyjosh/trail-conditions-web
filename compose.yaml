@@ -1,0 +1,13 @@
+name: trail-conditions-api
+include:
+  - ../trail-conditions-api/compose.yaml
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      TRAIL_API_TARGET: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
