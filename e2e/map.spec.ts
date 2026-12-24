@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 async function openMap(page: Page) {
   await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: { detail: 'Authentication required' } }))
   await page.route('**/api/trails/search?*', (route) => route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 12 } }))
+  await page.route('**/api/trails/map?*', (route) => route.fulfill({ json: { type: 'FeatureCollection', features: [], truncated: false } }))
   await page.goto('/')
   const map = page.getByRole('region', { name: 'Topographic map of Washington' })
   await expect(map).toHaveAttribute('data-map-ready', 'true', { timeout: 25_000 })

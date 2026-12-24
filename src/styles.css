@@ -194,3 +194,16 @@ dialog::backdrop { background: #14291ec0; }
 .terrain-segments button:disabled { opacity: .55; }
 .pitch-control { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: .75rem; border: 1px solid var(--line); color: var(--ink); background: var(--surface); border-radius: 7px; box-shadow: var(--shadow); }
 .pitch-control input { width: clamp(65px, 12vw, 102px); accent-color: var(--forest); }
+
+.map-overview { position: absolute; top: 113px; right: 13px; width: 35px; min-height: 34px; padding: 0; box-shadow: var(--shadow); }
+.map-results-info { position: absolute; bottom: 25px; left: 11px; display: grid; justify-items: start; gap: 5px; max-width: calc(100% - 22px); pointer-events: none; }
+.map-selection, .map-legend, .map-source-links { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: .73rem; box-shadow: var(--shadow); }
+.map-selection { display: flex; align-items: center; padding: 9px; gap: 6px; pointer-events: auto; }
+.map-selection strong { font-size: .94rem; }
+.map-selection p { color: var(--muted); }
+.map-selection .button { padding-inline: 8px; min-height: 33px; font-size: .75rem; white-space: nowrap; }
+.map-legend, .map-source-links { display: flex; flex-wrap: wrap; gap: 7px; padding: 5px 8px; }
+.map-legend span { display: flex; align-items: center; gap: 4px; }
+.map-legend span:first-child svg { color: var(--forest); }
+.map-legend span:last-child svg { color: var(--accent); }
+.map-source-links a { pointer-events: auto; text-decoration: underline; text-underline-offset: 2px; }

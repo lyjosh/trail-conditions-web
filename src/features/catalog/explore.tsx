@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownUp, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Mountain, Route, Search, SlidersHorizontal, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router'
@@ -6,7 +6,7 @@ import { accountQuery, type Units } from '../../api/accounts'
 import { catalog, type PeakResult, type TrailResult, type TrailSearch } from '../../api/catalog'
 import { errorMessage } from '../../api/client'
 import { Button, Status } from '../../components/ui'
-import { TrailMap } from '../map'
+import { CatalogMap } from '../map'
 import { FiltersDialog, type TrailFilters } from './filters'
 import { difficultyLabels, distanceText, elevationText, routeLabels } from './format'
 import type { Selection } from './selection'
@@ -58,14 +58,18 @@ function PeakCard({ peak, units, active, onSelect }: {
   )
 }
 
-function SearchPanel({ selection, select }: { selection: Selection | null; select: (item: Selection) => void }) {
+function SearchPanel({ selection, select, mode, setMode }: {
+  selection: Selection | null; select: (item: Selection) => void; mode: ResultMode; setMode: (mode: ResultMode) => void
+}) {
   const units = useQuery(accountQuery).data?.units ?? 'imperial'
-  const [mode, setMode] = useState<ResultMode>('trails')
+
   const [text, setText] = useState('')
   const [q, setQuery] = useState('')
   const [filters, setFilters] = useState<TrailFilters>({})
   const [filterOpen, showFilters] = useState(false)
-  const [offset, setOffset] = useState(0)
+  const [pagination, setPagination] = useState({ mode, offset: 0 })
+  const offset = pagination.mode === mode ? pagination.offset : 0
+  const setOffset = (value: number) => setPagination({ mode, offset: value })
   const [sort, setSort] = useState<NonNullable<TrailSearch['sort_by']>>('name')
   const [descending, setDescending] = useState(false)
 
@@ -83,7 +87,7 @@ function SearchPanel({ selection, select }: { selection: Selection | null; selec
 
   function changeMode(next: ResultMode) {
     setMode(next)
-    setOffset(0)
+    setPagination({ mode: next, offset: 0 })
   }
 
   return (
@@ -132,7 +136,7 @@ function SearchPanel({ selection, select }: { selection: Selection | null; selec
           <PeakCard key={peak.slug} peak={peak} units={units}
             active={selection?.kind === peak.kind && selection.slug === peak.slug}
             onSelect={() => select({ kind: peak.kind, slug: peak.slug, name: peak.name,
-              coordinates: [peak.longitude, peak.latitude] })} />
+              coordinates: [peak.longitude, peak.latitude], source: peak.provenance.source, sourceUrl: peak.provenance.source_url })} />
         ))}
         {(total > pageSize || offset > 0) && <div className="paging">
           <Button tone="secondary" disabled={offset === 0} aria-label="Previous results" onClick={() => setOffset(offset - pageSize)}>
@@ -152,12 +156,17 @@ function SearchPanel({ selection, select }: { selection: Selection | null; selec
 
 export function ExplorePage() {
   const [selection, select] = useState<Selection | null>(null)
+  const [mode, setMode] = useState<ResultMode>('trails')
+  const selectMapFeature = useCallback((item: Selection | null) => {
+    select(item)
+    if (item) setMode(item.kind === 'trailhead' ? 'trails' : 'peaks')
+  }, [])
   return (
     <div className="page explore-page">
       <div className="explore-heading"><h1>Explore Washington</h1></div>
       <div className="explore-grid">
-        <SearchPanel selection={selection} select={select} />
-        <TrailMap />
+        <SearchPanel selection={selection} select={select} mode={mode} setMode={setMode} />
+        <CatalogMap selection={selection} onSelect={selectMapFeature} />
       </div>
     </div>
   )

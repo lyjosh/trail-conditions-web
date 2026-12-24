@@ -4,4 +4,6 @@ export interface Selection {
   name: string
   coordinates: [number, number]
   hasRoute?: boolean
+  source?: string
+  sourceUrl?: string
 }

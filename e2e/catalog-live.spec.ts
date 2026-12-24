@@ -20,3 +20,44 @@ test('searches and filters the real seeded catalog', async ({ page }) => {
   await page.getByRole('button', { name: 'Peaks', exact: true }).click()
   await expect(results.getByRole('button', { name: /Summit Mount Rainier/ })).toBeVisible()
 })
+
+
+test('selects actual routes and focuses mapped points', async ({ page }) => {
+  await page.goto('/')
+  const map = page.getByRole('region', { name: 'Topographic map of Washington' })
+  await expect(map).toHaveAttribute('data-map-ready', 'true', { timeout: 25_000 })
+  const results = page.getByRole('complementary', { name: 'Search results' })
+  const line = page.waitForResponse((response) => response.url().includes('/trails/hurricane-hill/route') && response.ok())
+  await results.getByRole('button', { name: /Hurricane Hill/ }).click()
+  const description = await (await line).json()
+  expect(description.geometry.type).toBe('LineString')
+  expect(description.geometry.coordinates.length).toBeGreaterThan(100)
+  await expect(map.getByText('Mapped hiking route')).toBeVisible()
+  await expect(results.getByRole('button', { name: /Hurricane Hill/ })).toHaveAttribute('aria-pressed', 'true')
+
+  await results.getByRole('button', { name: /Skyline Trail Loop/ }).click()
+  await expect(map.getByText('Trailhead · route unavailable')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Peaks', exact: true }).click()
+  const summit = results.getByRole('button', { name: /Summit Mount Rainier/ })
+  const rainierViewport = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/api/trails/map' && Number(url.searchParams.get('west')) > -122 &&
+      Number(url.searchParams.get('east')) < -121.5 &&
+      Math.abs((Number(url.searchParams.get('south')) + Number(url.searchParams.get('north'))) / 2 - 46.8528267) < 0.008 &&
+      response.ok()
+  })
+  await summit.click()
+  const features = (await (await rainierViewport).json()).features as { id: string }[]
+  expect(features.some((feature) => feature.id === 'peak:mount-rainier')).toBe(true)
+  await expect(map.getByText('Mount Rainier', { exact: true })).toBeVisible()
+  await map.getByRole('button', { name: 'Clear selected map feature' }).click()
+  await expect(summit).toHaveAttribute('aria-pressed', 'false')
+  await expect(async () => {
+    const canvas = map.locator('canvas')
+    const size = await canvas.boundingBox()
+    if (!size) throw new Error('Map canvas is unavailable')
+    await canvas.click({ position: { x: size.width / 2, y: size.height / 2 } })
+    await expect(summit).toHaveAttribute('aria-pressed', 'true', { timeout: 800 })
+  }).toPass({ timeout: 5000 })
+})

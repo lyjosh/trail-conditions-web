@@ -1,9 +1,8 @@
 import { lazy, Suspense } from 'react'
-import type { ComponentProps } from 'react'
-import { TerrainControls } from './terrain'
+import type { CatalogMapProps } from './map-view'
 
-const Canvas = lazy(() => import('./canvas').then((module) => ({ default: module.MapCanvas })))
+const LazyMapView = lazy(() => import('./map-view').then((module) => ({ default: module.MapView })))
 
-export function TrailMap(props: ComponentProps<typeof Canvas>) {
-  return <Suspense fallback={<div className="map-shell map-fallback" role="status">Loading map…</div>}><Canvas {...props}>{(map) => <>{map && <TerrainControls map={map} />}{props.children?.(map)}</>}</Canvas></Suspense>
+export function CatalogMap(props: CatalogMapProps) {
+  return <Suspense fallback={<div className="map-shell map-fallback" role="status">Loading map…</div>}><LazyMapView {...props} /></Suspense>
 }
