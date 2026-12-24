@@ -6,6 +6,7 @@ import { accountQuery, type Units } from '../../api/accounts'
 import { catalog, type PeakResult, type TrailResult, type TrailSearch } from '../../api/catalog'
 import { errorMessage } from '../../api/client'
 import { Button, Status } from '../../components/ui'
+import { TrailMap } from '../map'
 import { FiltersDialog, type TrailFilters } from './filters'
 import { difficultyLabels, distanceText, elevationText, routeLabels } from './format'
 import type { Selection } from './selection'
@@ -154,7 +155,10 @@ export function ExplorePage() {
   return (
     <div className="page explore-page">
       <div className="explore-heading"><h1>Explore Washington</h1></div>
-      <div className="explore-grid"><SearchPanel selection={selection} select={select} /></div>
+      <div className="explore-grid">
+        <SearchPanel selection={selection} select={select} />
+        <TrailMap />
+      </div>
     </div>
   )
 }

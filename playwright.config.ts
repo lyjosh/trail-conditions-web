@@ -4,7 +4,10 @@ export default defineConfig({
   testDir: './e2e',
   use: {
     colorScheme: 'light', baseURL: 'http://127.0.0.1:4175',
-    launchOptions: process.env.TRAIL_TEST_BROWSER ? { executablePath: process.env.TRAIL_TEST_BROWSER } : {},
+    launchOptions: {
+      executablePath: process.env.TRAIL_TEST_BROWSER,
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    },
   },
   webServer: {
     command: 'node node_modules/vite/bin/vite.js --port 4175',

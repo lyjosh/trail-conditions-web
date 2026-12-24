@@ -168,3 +168,21 @@ dialog::backdrop { background: #14291ec0; }
 .filter-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .filter-actions { justify-content: end; }
 @media (max-width: 850px) { .explore-grid { grid-template-columns: 1fr; } }
+
+.explore-grid { grid-template-columns: minmax(285px, 365px) minmax(0, 1fr); }
+.explore-panel { display: flex; flex-direction: column; max-height: var(--map-height); }
+.explore-page { --map-height: clamp(520px, calc(100dvh - 180px), 850px); }
+.results { overflow-y: auto; }
+.map-shell { position: relative; isolation: isolate; min-width: 0; height: var(--map-height, 470px); border: 1px solid var(--line); border-radius: 15px; background: #dce6d9; overflow: hidden; }
+.map-shell > .map-engine { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 24px; text-align: center; color: var(--ink); background: var(--surface-alt); }
+.map-message { position: absolute; left: 13px; bottom: 25px; max-width: min(calc(100% - 26px), 380px); pointer-events: none; }
+.map-shell .maplibregl-ctrl-top-right { top: 4px; right: 4px; }
+.map-shell .maplibregl-ctrl-group { border-radius: 8px; overflow: hidden; }
+.map-shell .maplibregl-ctrl-attrib { font-size: 11px; color: #253b2c; }
+@media (max-width: 850px) {
+  .explore-page { --map-height: clamp(320px, 49dvh, 500px); }
+  .explore-grid { grid-template-columns: 1fr; gap: 12px; }
+  .explore-grid > .map-shell { grid-row: 1; }
+  .explore-panel { max-height: none; }
+}
