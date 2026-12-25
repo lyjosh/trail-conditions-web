@@ -136,7 +136,7 @@ dialog::backdrop { background: #14291ec0; }
 .settings-actions { margin-top: 17px; display: grid; justify-items: start; gap: 8px; }
 
 .explore-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: clamp(18px, 2vw, 25px); }
-.explore-grid { display: grid; grid-template-columns: minmax(0, 380px); gap: 20px; }
+.explore-grid { display: grid; grid-template-columns: minmax(285px, 365px) minmax(0, 1fr); gap: 20px; }
 .explore-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
 .explore-controls { display: grid; gap: 11px; padding: 15px; }
 .search-row { position: relative; }
@@ -167,9 +167,7 @@ dialog::backdrop { background: #14291ec0; }
 .paging { padding: 6px 0; font-size: .85rem; }
 .filter-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .filter-actions { justify-content: end; }
-@media (max-width: 850px) { .explore-grid { grid-template-columns: 1fr; } }
 
-.explore-grid { grid-template-columns: minmax(285px, 365px) minmax(0, 1fr); }
 .explore-panel { display: flex; flex-direction: column; max-height: var(--map-height); }
 .explore-page { --map-height: clamp(520px, calc(100dvh - 180px), 850px); }
 .results { overflow-y: auto; }
@@ -237,4 +235,20 @@ dialog::backdrop { background: #14291ec0; }
 @media (max-width: 835px) {
   .trail-grid { grid-template-columns: 1fr; }
   .trail-grid .map-shell { grid-row: 1; --map-height: clamp(310px, 48dvh, 450px); }
+}
+
+.elevation-card { min-width: 0; margin-top: 17px; }
+.elevation-card h2 { margin-bottom: 13px; }
+.profile-stats { display: flex; flex-wrap: wrap; gap: 10px 30px; margin: 0 0 10px; }
+.profile-stats div { min-width: 106px; border-left: 2px solid var(--line); padding-left: 10px; }
+.profile-stats dt { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: .77rem; }
+.profile-stats dd { font-size: 1.23rem; font-weight: 700; }
+.elevation-chart { width: 100%; min-width: 0; height: clamp(210px, 31vw, 295px); }
+.profile-note { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+@media (max-width: 540px) {
+  .profile-stats { gap: 9px 12px; }
+  .profile-stats div { min-width: 80px; }
+  .profile-stats dt { font-size: .7rem; }
+  .profile-stats dt svg { display: none; }
+  .map-selection strong { font-size: .84rem; }
 }

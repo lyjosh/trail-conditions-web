@@ -107,3 +107,19 @@ test('registers, signs in to continue a trip, saves preferences and signs out', 
   await page.goto('/settings')
   await expect(page).toHaveURL(/\/login$/)
 })
+
+
+test('renders a sourced elevation chart on mobile and reports missing samples', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/trails/hurricane-hill')
+  const profile = page.getByRole('region', { name: 'Elevation profile' })
+  await expect(profile.getByRole('group', { name: 'Elevation versus route distance' })).toBeVisible()
+  await expect(profile.locator('.recharts-area')).toBeVisible()
+  await expect(profile.getByRole('definition').filter({ hasText: '3.3 mi' })).toBeVisible()
+  await expect(profile.getByRole('link', { name: 'USGS 3DEP' })).toBeVisible()
+  await page.getByRole('button', { name: 'Kilometers and meters' }).click()
+  await expect(profile.getByRole('definition').filter({ hasText: '5.3 km' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await page.goto('/trails/skyline-trail-loop')
+  await expect(page.getByText('An elevation profile is unavailable for this trail.')).toBeVisible()
+})

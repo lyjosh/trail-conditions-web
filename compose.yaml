@@ -8,6 +8,13 @@ services:
       - "127.0.0.1:5173:5173"
     environment:
       TRAIL_API_TARGET: http://api:8000
+      VITE_API_BASE:
+      VITE_BASEMAP_TILES:
+      VITE_BASEMAP_ATTRIBUTION:
+      VITE_BASEMAP_TILE_SIZE:
+      VITE_TERRAIN_TILES:
+      VITE_TERRAIN_ENCODING:
+      VITE_TERRAIN_ATTRIBUTION:
     depends_on:
       api:
         condition: service_healthy

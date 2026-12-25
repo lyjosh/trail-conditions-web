@@ -8,6 +8,7 @@ import { errorMessage, isStatus } from '../../api/client'
 import { Button, Card, Status, buttonClass } from '../../components/ui'
 import { CatalogMap } from '../map'
 import { ConditionsPanel } from './conditions'
+import { ElevationSection } from './elevation'
 import { difficultyLabels, distanceText, elevationText, routeLabels } from './format'
 import type { Selection } from './selection'
 
@@ -74,6 +75,7 @@ export function TrailDetailPage() {
           </div>
           <CatalogMap label={`Map of ${trail.data.name}`} selection={selection} viewport={false} />
         </div>
+        <ElevationSection slug={slug} units={units} />
       </>}
     </div>
   )
