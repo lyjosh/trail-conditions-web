@@ -252,3 +252,18 @@ dialog::backdrop { background: #14291ec0; }
   .profile-stats dt svg { display: none; }
   .map-selection strong { font-size: .84rem; }
 }
+
+.dashboard, .trip-page { display: grid; gap: 18px; }
+.trip-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.trip-view { justify-self: start; }
+.trip-view button { display: flex; gap: 6px; align-items: center; }
+.trip-group { display: grid; gap: 10px; }
+.trip-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 10px; }
+.trip-card { display: flex; gap: 10px; justify-content: space-between; text-decoration: none; }
+.trip-card:hover { border-color: var(--forest); }
+.trip-card .muted { font-size: .84rem; }
+.trip-calendar { overflow-x: auto; min-width: 0; }
+.trip-calendar table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-top: 12px; }
+.trip-calendar th, .trip-calendar td { text-align: left; border: 1px solid var(--line); padding: 4px; font-size: .75rem; overflow-wrap: anywhere; }
+.trip-calendar td { height: 61px; vertical-align: top; }
+.trip-calendar td a { display: block; color: var(--forest); font-weight: 700; text-decoration: underline; }

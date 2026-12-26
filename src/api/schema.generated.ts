@@ -396,6 +396,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Trips */
+        get: operations["list_trips_trips_get"];
+        put?: never;
+        /** Create Trip */
+        post: operations["create_trip_trips_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trips/{trip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trip */
+        get: operations["get_trip_trips__trip_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Trip */
+        delete: operations["delete_trip_trips__trip_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Trip */
+        patch: operations["update_trip_trips__trip_id__patch"];
+        trace?: never;
+    };
+    "/trips/{trip_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Checklist */
+        get: operations["get_checklist_trips__trip_id__checklist_get"];
+        put?: never;
+        /** Add Item */
+        post: operations["add_item_trips__trip_id__checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trips/{trip_id}/checklist/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["delete_item_trips__trip_id__checklist__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["update_item_trips__trip_id__checklist__item_id__patch"];
+        trace?: never;
+    };
+    "/trips/{trip_id}/checklist/essentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Essentials */
+        post: operations["add_essentials_trips__trip_id__checklist_essentials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trips/{trip_id}/conditions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trip Conditions */
+        get: operations["get_trip_conditions_trips__trip_id__conditions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -430,6 +537,15 @@ export interface components {
              */
             units: "imperial" | "metric";
         };
+        /** ChecklistRead */
+        ChecklistRead: {
+            /** Items */
+            items: components["schemas"]["ItemRead"][];
+            /** Total */
+            total: number;
+            /** Packed */
+            packed: number;
+        };
         /** ConditionsConfidence */
         ConditionsConfidence: {
             /**
@@ -445,6 +561,19 @@ export interface components {
             precipitation_measured_hours: number;
             /** Reason */
             reason: string;
+        };
+        /** CurrentWeather */
+        CurrentWeather: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            station: components["schemas"]["Station"] | null;
+            observation: components["schemas"]["WeatherObservation"] | null;
+            snowpack: components["schemas"]["SnowpackReading"] | null;
+            /** Unavailable Components */
+            unavailable_components: ("nws_station" | "nws_current" | "nws_history" | "usgs_elevation" | "usda_snowpack")[];
         };
         /** DataFreshness */
         DataFreshness: {
@@ -575,6 +704,75 @@ export interface components {
              * @default 30
              */
             daylight_buffer_minutes: number;
+        };
+        /** ItemCreate */
+        ItemCreate: {
+            /** Label */
+            label: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "essentials" | "clothing" | "footwear" | "food_water" | "navigation" | "emergency" | "weather" | "personal";
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Packed
+             * @default false
+             */
+            packed: boolean;
+        };
+        /** ItemRead */
+        ItemRead: {
+            /** Label */
+            label: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "essentials" | "clothing" | "footwear" | "food_water" | "navigation" | "emergency" | "weather" | "personal";
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Packed
+             * @default false
+             */
+            packed: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** ItemUpdate */
+        ItemUpdate: {
+            /**
+             * Label
+             * @default Equipment
+             */
+            label: string;
+            /**
+             * Category
+             * @default personal
+             * @enum {string}
+             */
+            category: "essentials" | "clothing" | "footwear" | "food_water" | "navigation" | "emergency" | "weather" | "personal";
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Packed
+             * @default false
+             */
+            packed: boolean;
         };
         /** LineGeometry */
         LineGeometry: {
@@ -724,6 +922,23 @@ export interface components {
             elevation_m: number | null;
             provenance: components["schemas"]["Source"];
         };
+        /** PlanningWarning */
+        PlanningWarning: {
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "official_access" | "condition_estimate" | "data_availability" | "daylight";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "caution" | "critical";
+            /** Message */
+            message: string;
+        };
         /** PointFeature */
         PointFeature: {
             /**
@@ -830,6 +1045,24 @@ export interface components {
             distance_m: number;
             provenance: components["schemas"]["Source"];
         };
+        /** SameDayAdvice */
+        SameDayAdvice: {
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Window Status
+             * @enum {string}
+             */
+            window_status: "daylight_window" | "insufficient_daylight" | "daylight_unavailable" | "road_closure_reported" | "high_condition_concern";
+            start_window: components["schemas"]["HikingWindow"] | null;
+            /** Equipment */
+            equipment: components["schemas"]["Recommendation"][];
+            /** Clothing */
+            clothing: components["schemas"]["Recommendation"][];
+        };
         /** SnowpackFreshness */
         SnowpackFreshness: {
             /** Station Triplet */
@@ -857,6 +1090,18 @@ export interface components {
             snow_depth_mm: number | null;
             /** Snow Water Equivalent Mm */
             snow_water_equivalent_mm: number | null;
+        };
+        /** SolarTimes */
+        SolarTimes: {
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Sunrise At */
+            sunrise_at: string | null;
+            /** Sunset At */
+            sunset_at: string | null;
         };
         /** Source */
         Source: {
@@ -1166,6 +1411,133 @@ export interface components {
             name: string;
             /** Has Route */
             has_route: boolean;
+        };
+        /** TripConditions */
+        TripConditions: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            current: components["schemas"]["CurrentWeather"] | null;
+            estimate: components["schemas"]["TrailConditions"] | null;
+            forecast: components["schemas"]["TrailForecast"] | null;
+            access: components["schemas"]["TrailheadAccess"] | null;
+            same_day_advice: components["schemas"]["SameDayAdvice"] | null;
+            plan: components["schemas"]["TripPlan"];
+        };
+        /** TripCreate */
+        TripCreate: {
+            /** Planned On */
+            planned_on?: string | null;
+            /** Start Time */
+            start_time?: string | null;
+            /**
+             * Pace Kmh
+             * @default 4
+             */
+            pace_kmh: number;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Completed
+             * @default false
+             */
+            completed: boolean;
+            /** Trail Slug */
+            trail_slug: string;
+        };
+        /** TripPlan */
+        TripPlan: {
+            /** Planned On */
+            planned_on: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "undated" | "today" | "future" | "past";
+            /** Estimated Moving Minutes */
+            estimated_moving_minutes: number;
+            daylight: components["schemas"]["SolarTimes"] | null;
+            daylight_window: components["schemas"]["HikingWindow"] | null;
+            /**
+             * Forecast Status
+             * @enum {string}
+             */
+            forecast_status: "available" | "unavailable" | "out_of_range" | "stale" | "unconfirmed";
+            /** Warnings */
+            warnings: components["schemas"]["PlanningWarning"][];
+        };
+        /** TripRead */
+        TripRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            trail: components["schemas"]["TrailRead"];
+            /** Planned On */
+            planned_on: string | null;
+            /** Start Time */
+            start_time: string | null;
+            /** Pace Kmh */
+            pace_kmh: number;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "undated" | "past" | "completed";
+            /** Notes */
+            notes: string;
+        };
+        /** TripSummary */
+        TripSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            trail: components["schemas"]["TrailRead"];
+            /** Planned On */
+            planned_on: string | null;
+            /** Start Time */
+            start_time: string | null;
+            /** Pace Kmh */
+            pace_kmh: number;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "undated" | "past" | "completed";
+        };
+        /** TripUpdate */
+        TripUpdate: {
+            /** Planned On */
+            planned_on?: string | null;
+            /** Start Time */
+            start_time?: string | null;
+            /**
+             * Pace Kmh
+             * @default 4
+             */
+            pace_kmh: number;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Completed
+             * @default false
+             */
+            completed: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2053,6 +2425,361 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
+    list_trips_trips_get: {
+        parameters: {
+            query?: {
+                status?: ("upcoming" | "undated" | "past" | "completed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_trip_trips_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trip_trips__trip_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_trip_trips__trip_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_trip_trips__trip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_checklist_trips__trip_id__checklist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_item_trips__trip_id__checklist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_trips__trip_id__checklist__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_trips__trip_id__checklist__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_essentials_trips__trip_id__checklist_essentials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trip_conditions_trips__trip_id__conditions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripConditions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
