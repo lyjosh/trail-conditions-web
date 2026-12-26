@@ -10,6 +10,7 @@ import { ElevationSection } from '../catalog/elevation'
 import { distanceText, elevationText } from '../catalog/format'
 import type { Selection } from '../catalog/selection'
 import { CatalogMap } from '../map'
+import { TripChecklist } from './checklist'
 
 function PlanEditor({ trip, owner }: { trip: Trip; owner: string }) {
   const { id } = trip
@@ -86,6 +87,7 @@ function PlanEditor({ trip, owner }: { trip: Trip; owner: string }) {
 
 function Planner({ account, id }: { account: Account; id: string }) {
   const detail = useQuery(trips.detail(account.id, id))
+  const conditions = useQuery({ ...trips.conditions(account.id, id), enabled: Boolean(detail.data) })
   const trail = detail.data?.trail
   const selection = useMemo<Selection | null>(() => trail ? {
     kind: 'trailhead', slug: trail.slug, name: trail.name, coordinates: [trail.longitude, trail.latitude],
@@ -111,6 +113,7 @@ function Planner({ account, id }: { account: Account; id: string }) {
         <CatalogMap label={`Trip map of ${trail.name}`} selection={selection} viewport={false} />
       </div>
       <ElevationSection slug={trail.slug} units={account.units} />
+      <TripChecklist id={id} owner={account.id} advice={conditions.data?.same_day_advice} />
     </>}
   </div>
 }

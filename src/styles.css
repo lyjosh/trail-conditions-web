@@ -274,3 +274,19 @@ dialog::backdrop { background: #14291ec0; }
 .plan-form textarea { width: 100%; resize: vertical; }
 .plan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 dialog .plan-actions { margin-top: 16px; }
+
+.checklist, .checklist-group, .checklist-group ul { display: grid; gap: 12px; }
+.checklist-group { padding-top: 10px; border-top: 1px solid var(--line); }
+.checklist-group ul { list-style: none; padding: 0; margin: 0; }
+.checklist-add { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.7fr) minmax(76px, .65fr) auto; align-items: end; gap: 8px; }
+.checklist-add :is(input, select) { min-width: 0; width: 100%; }
+.checklist-item { display: grid; grid-template-columns: minmax(120px, 1fr) auto auto; align-items: center; gap: 6px; }
+.packed-label, .quantity-edit { display: flex; align-items: center; gap: 6px; }
+.packed-label { overflow-wrap: anywhere; }
+.packed-label input { accent-color: var(--forest); width: 20px; height: 20px; flex-shrink: 0; }
+.quantity-edit input { width: 4.5rem; }
+@media (max-width: 620px) {
+  .checklist-add { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checklist-item { grid-template-columns: auto 1fr; }
+  .packed-label { grid-column: 1 / -1; }
+}
