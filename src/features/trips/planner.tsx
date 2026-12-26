@@ -11,6 +11,7 @@ import { distanceText, elevationText } from '../catalog/format'
 import type { Selection } from '../catalog/selection'
 import { CatalogMap } from '../map'
 import { TripChecklist } from './checklist'
+import { TripWeather } from './conditions'
 
 function PlanEditor({ trip, owner }: { trip: Trip; owner: string }) {
   const { id } = trip
@@ -25,11 +26,13 @@ function PlanEditor({ trip, owner }: { trip: Trip; owner: string }) {
   const listKey = trips.list(owner).queryKey
   const save = useMutation({
     mutationFn: (changes: TripUpdate) => trips.update(id, changes),
-    onSuccess: (updated, changes) => {
+    onSuccess: async (updated, changes) => {
       client.setQueryData(detailKey, updated)
       void client.invalidateQueries({ queryKey: listKey })
       if ('planned_on' in changes) {
-        void client.invalidateQueries({ queryKey: trips.conditions(owner, id).queryKey })
+        const queryKey = trips.conditions(owner, id).queryKey
+        await client.cancelQueries({ queryKey })
+        void client.invalidateQueries({ queryKey })
       }
     },
   })
@@ -51,16 +54,16 @@ function PlanEditor({ trip, owner }: { trip: Trip; owner: string }) {
     <div className="trip-row"><h2>Trip details</h2>{trip.completed_at && <p className="muted">Completed</p>}</div>
     <form className="plan-form" onSubmit={submit}>
       <div className="plan-fields">
-        <Field label="Planned date"><input type="date" value={day} onChange={(event) => {
+        <Field label="Planned date"><input className="control" type="date" min="1900-01-01" max="2100-12-31" value={day} onChange={(event) => {
           setDay(event.target.value)
           if (!event.target.value) setStart('')
         }} /></Field>
-        <Field label="Start time" hint="Pacific time"><input type="time" value={start} disabled={!day}
+        <Field label="Start time" hint="Pacific time"><input className="control" type="time" value={start} disabled={!day}
           onChange={(event) => setStart(event.target.value)} /></Field>
-        <Field label="Hiking pace (km/h)"><input type="number" min="1" max="8" step="any" required value={pace}
+        <Field label="Hiking pace (km/h)"><input className="control" type="number" min="1" max="8" step="any" required value={pace}
           onChange={(event) => setPace(event.target.value)} /></Field>
       </div>
-      <Field label="Personal notes"><textarea rows={4} maxLength={5000} value={notes}
+      <Field label="Personal notes"><textarea className="control" rows={4} maxLength={5000} value={notes}
         onChange={(event) => setNotes(event.target.value)} /></Field>
       <div className="plan-actions">
         <Button type="submit" disabled={busy}>{save.isPending && 'planned_on' in save.variables ? 'Saving…' : 'Save changes'}</Button>
@@ -88,6 +91,7 @@ function PlanEditor({ trip, owner }: { trip: Trip; owner: string }) {
 function Planner({ account, id }: { account: Account; id: string }) {
   const detail = useQuery(trips.detail(account.id, id))
   const conditions = useQuery({ ...trips.conditions(account.id, id), enabled: Boolean(detail.data) })
+  const snapshot = conditions.data?.plan.planned_on === detail.data?.planned_on ? conditions.data : undefined
   const trail = detail.data?.trail
   const selection = useMemo<Selection | null>(() => trail ? {
     kind: 'trailhead', slug: trail.slug, name: trail.name, coordinates: [trail.longitude, trail.latitude],
@@ -113,7 +117,13 @@ function Planner({ account, id }: { account: Account; id: string }) {
         <CatalogMap label={`Trip map of ${trail.name}`} selection={selection} viewport={false} />
       </div>
       <ElevationSection slug={trail.slug} units={account.units} />
-      <TripChecklist id={id} owner={account.id} advice={conditions.data?.same_day_advice} />
+      {conditions.isFetching && <Status>{snapshot ? 'Updating conditions…' : 'Loading conditions…'}</Status>}
+      {conditions.error && <Status kind="error">
+        Trip conditions could not be refreshed. {errorMessage(conditions.error)}
+        <Button tone="plain" onClick={() => void conditions.refetch()}>Try again</Button>
+      </Status>}
+      {snapshot && <TripWeather data={snapshot} units={account.units} />}
+      <TripChecklist id={id} owner={account.id} advice={snapshot?.same_day_advice} />
     </>}
   </div>
 }

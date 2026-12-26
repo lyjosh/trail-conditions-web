@@ -114,7 +114,8 @@ dialog::backdrop { background: #14291ec0; }
 .skip-link { position: fixed; z-index: 30; top: 8px; left: 10px; transform: translateY(-150%); padding: 12px; background: var(--surface); }
 .skip-link:focus { transform: none; }
 @media (max-width: 640px) {
-  .header-inner { min-height: 62px; gap: 7px; padding-inline: 12px; }
+  .header-inner { min-height: 62px; grid-template-columns: auto 1fr auto; gap: 7px; padding-inline: 12px; }
+  .site-nav { justify-content: center; }
   .brand { font-size: 1.1rem; gap: 5px; }
   .brand-icon { width: 29px; height: 29px; border-radius: 7px; }
   .brand-icon svg { width: 18px; }
@@ -122,6 +123,9 @@ dialog::backdrop { background: #14291ec0; }
   .site-nav svg { display: none; }
   .header-actions { gap: 2px; }
   .header-actions > .button { padding-inline: 8px; font-size: .77rem; }
+}
+@media (max-width: 420px) {
+  .header-actions > a svg { display: none; }
 }
 @media (max-width: 370px) {
   .brand-icon { display: none; }
@@ -289,4 +293,29 @@ dialog .plan-actions { margin-top: 16px; }
   .checklist-add { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .checklist-item { grid-template-columns: auto 1fr; }
   .packed-label { grid-column: 1 / -1; }
+}
+
+.trip-weather, .conditions-grid { display: grid; gap: 14px; min-width: 0; }
+.conditions-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.conditions-grid > div { background: var(--surface-alt); border-radius: 8px; padding: 12px; }
+.conditions-grid ul, .forecast-table ul { padding-inline-start: 18px; margin-block: 0; }
+.hazard-table { border-collapse: collapse; width: 100%; }
+.hazard-table :is(th, td) { border-bottom: 1px solid var(--line); text-align: left; padding: 4px 6px; }
+.hazard-table tbody { text-transform: capitalize; }
+.trip-warnings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.trip-warnings li { border-inline-start: 4px solid var(--line); padding: 9px 10px; background: var(--surface-alt); border-radius: 5px; }
+.trip-warnings [data-severity="caution"] { border-inline-start-color: var(--accent); }
+.trip-warnings [data-severity="critical"] { border-inline-start-color: var(--error-ink); background: var(--error-surface); color: var(--error-ink); }
+.forecast-scroll { overflow-x: auto; max-width: 100%; padding-block: 6px; }
+.forecast-chart { display: flex; align-items: end; width: max-content; gap: 6px; }
+.forecast-column { display: grid; grid-template-rows: auto 75px auto; gap: 4px; width: 84px; text-align: center; font-size: .78rem; }
+.forecast-track { display: flex; align-items: end; justify-content: center; border-bottom: 1px solid var(--line); background: var(--surface-alt); }
+.forecast-bar { display: block; width: 38%; border-radius: 4px 4px 0 0; background: var(--forest); }
+.forecast-table summary { cursor: pointer; color: var(--forest); font-weight: 700; }
+.forecast-table li { padding-block: 4px; }
+
+.trip-page, .trip-weather, .trip-weather .conditions-section { grid-template-columns: minmax(0, 1fr); }
+.trip-page .trail-grid, .trip-page .checklist { min-width: 0; }
+@media (max-width: 835px) {
+  .trip-page .trail-grid { grid-template-columns: minmax(0, 1fr); }
 }

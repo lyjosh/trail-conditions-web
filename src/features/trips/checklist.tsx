@@ -42,7 +42,7 @@ function ItemRow({ item, busy, change }: { item: Item; busy: boolean; change: (a
       const quantity = Number(new FormData(event.currentTarget).get('quantity'))
       if (quantity !== item.quantity) change({ kind: 'edit', id: item.id, input: { quantity } })
     }}>
-      <input name="quantity" type="number" min="1" max="999" required defaultValue={item.quantity}
+      <input className="control" name="quantity" type="number" min="1" max="999" required defaultValue={item.quantity}
         aria-label={`Quantity for ${item.label}`} />
       <Button type="submit" tone="secondary" disabled={busy} aria-label={`Save quantity for ${item.label}`}>Save</Button>
     </form>
@@ -88,11 +88,11 @@ export function TripChecklist({ owner, id, advice }: {
     {list.error && <Status kind="error">{errorMessage(list.error)} <Button tone="plain" onClick={() => void list.refetch()}>Try again</Button></Status>}
     {list.data && <>
       <form className="checklist-add" onSubmit={add}>
-        <Field label="Item name"><input name="label" required maxLength={120} /></Field>
-        <Field label="Equipment category"><select name="category" defaultValue="personal">
+        <Field label="Item name"><input className="control" name="label" required maxLength={120} /></Field>
+        <Field label="Equipment category"><select className="control" name="category" defaultValue="personal">
           {Object.entries(categories).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
         </select></Field>
-        <Field label="Quantity"><input name="quantity" type="number" min="1" max="999" required defaultValue="1" /></Field>
+        <Field label="Quantity"><input className="control" name="quantity" type="number" min="1" max="999" required defaultValue="1" /></Field>
         <Button type="submit" disabled={change.isPending}>Add item</Button>
       </form>
       <div className="plan-actions">

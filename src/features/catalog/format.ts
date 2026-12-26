@@ -22,3 +22,8 @@ export function elevationText(meters: number | null, units: Units) {
 
 export const routeLabels = { loop: 'Loop', out_and_back: 'Out & back', point_to_point: 'Point to point' }
 export const difficultyLabels = { easy: 'Easy', moderate: 'Moderate', hard: 'Hard' }
+
+export function temperatureText(value: number | null, units: Units) {
+  if (value === null) return 'Unavailable'
+  return units === 'metric' ? `${Math.round(value)}°C` : `${Math.round((value * 9 / 5) + 32)}°F`
+}

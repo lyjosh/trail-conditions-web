@@ -4,6 +4,7 @@ import { ChevronDown, CloudSun } from 'lucide-react'
 import type { Units } from '../../api/accounts'
 import { catalog } from '../../api/catalog'
 import { Status } from '../../components/ui'
+import { temperatureText } from './format'
 
 const overallLabel = {
   lower_concern: 'Lower estimated concern',
@@ -18,11 +19,6 @@ function pacificTime(value: string) {
   }).format(new Date(value))
 }
 
-function temperature(value: number | null, units: Units) {
-  if (value === null) return 'Unavailable'
-  return units === 'metric' ? `${Math.round(value)}°C` : `${Math.round((value * 9 / 5) + 32)}°F`
-}
-
 function ConditionsSnapshot({ slug, units }: { slug: string; units: Units }) {
   const weather = useQuery(catalog.weather(slug))
   const conditions = useQuery(catalog.conditions(slug))
@@ -34,7 +30,7 @@ function ConditionsSnapshot({ slug, units }: { slug: string; units: Units }) {
       {weather.isPending ? <Status>Loading station observations…</Status> : observation ? (
         <div className="conditions-section">
           <h3>Station observation</h3>
-          <strong>{temperature(observation.temperature_c, units)}</strong>
+          <strong>{temperatureText(observation.temperature_c, units)}</strong>
           {observation.description && <p>{observation.description}</p>}
           <p className="muted">{weather.data?.station?.name ?? 'National Weather Service'} · {pacificTime(observation.observed_at)}</p>
         </div>
