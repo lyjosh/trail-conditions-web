@@ -267,3 +267,10 @@ dialog::backdrop { background: #14291ec0; }
 .trip-calendar th, .trip-calendar td { text-align: left; border: 1px solid var(--line); padding: 4px; font-size: .75rem; overflow-wrap: anywhere; }
 .trip-calendar td { height: 61px; vertical-align: top; }
 .trip-calendar td a { display: block; color: var(--forest); font-weight: 700; text-decoration: underline; }
+
+.plan-editor, .plan-form { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.plan-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 10px; }
+.plan-fields input { min-width: 0; width: 100%; }
+.plan-form textarea { width: 100%; resize: vertical; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+dialog .plan-actions { margin-top: 16px; }
