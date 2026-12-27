@@ -21,6 +21,16 @@ test('loads MapLibre and offers zoom and compass controls', async ({ page }) => 
 
 
 test('switches to raster DEM terrain, adjusts pitch and returns to 2D', async ({ page }) => {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 256
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Could not create DEM fixture')
+    context.fillStyle = 'rgb(128, 0, 0)'
+    context.fillRect(0, 0, 256, 256)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await page.route('**/terrarium/**', (route) => route.fulfill({ contentType: 'image/png', body: Buffer.from(png, 'base64') }))
   const map = await openMap(page)
   const dem = page.waitForResponse((response) => response.url().includes('/terrarium/') && response.ok())
   await map.getByRole('button', { name: '3D', exact: true }).click()
