@@ -17,6 +17,11 @@ export function TrailDetailPage() {
   const account = useQuery(accountQuery)
   const trail = useQuery(catalog.trail(slug))
   const route = useQuery(catalog.route(slug))
+  const summary = useQuery({
+    ...catalog.trails({ q: trail.data?.name ?? '', limit: 100 }),
+    enabled: Boolean(trail.data),
+  })
+  const difficulty = summary.data?.items.find((item) => item.slug === slug)
   const [unitOverride, setUnitOverride] = useState<Units | null>(null)
   const units = unitOverride ?? account.data?.units ?? 'imperial'
   const selection = useMemo<Selection | null>(() => trail.data ? {
@@ -58,7 +63,7 @@ export function TrailDetailPage() {
                 <div><dt><TrendingUp size={16} aria-hidden /> Published gain</dt><dd>{elevationText(trail.data.elevation_gain_m, units)}</dd></div>
                 <div><dt><Mountain size={16} aria-hidden /> Published high point</dt><dd>{elevationText(trail.data.high_point_elevation_m ?? null, units)}</dd></div>
                 <div><dt>Route type</dt><dd>{route.data ? routeLabels[route.data.properties.route_type] : 'Unavailable'}</dd></div>
-                <div><dt>Difficulty</dt><dd>{route.data?.properties.difficulty ? difficultyLabels[route.data.properties.difficulty] : 'Unavailable'}</dd></div>
+                <div><dt>Difficulty</dt><dd>{difficulty?.difficulty ? difficultyLabels[difficulty.difficulty] + (difficulty.difficulty_estimated ? ' (estimated)' : '') : 'Unavailable'}</dd></div>
                 <div><dt>Trailhead elevation</dt><dd>{elevationText(trail.data.trailhead_elevation_m ?? null, units)}</dd></div>
               </dl>
               {route.isPending && <Status>Loading route…</Status>}

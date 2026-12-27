@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Map, RasterDEMSourceSpecification } from 'maplibre-gl'
 import { Layers2, Mountain } from 'lucide-react'
 import { Status } from '../../components/ui'
+import { showTopographicBasemap } from './config'
 
 const terrainSource = 'terrain-elevation'
 const shadeSource = 'relief-elevation'
@@ -26,6 +27,7 @@ function demSource(): RasterDEMSourceSpecification {
 function flat(map: Map) {
   map.setTerrain(null)
   if (map.getLayer(shadeLayer)) map.setLayoutProperty(shadeLayer, 'visibility', 'none')
+  showTopographicBasemap(map, false)
   map.jumpTo({ pitch: 0 })
 }
 
@@ -68,6 +70,7 @@ export function TerrainControls({ map }: { map: Map }) {
     }
     setBroken(false)
     try {
+      showTopographicBasemap(map, true)
       map.setTerrain({ source: terrainSource, exaggeration: 1.18 })
       map.setLayoutProperty(shadeLayer, 'visibility', 'visible')
       map.easeTo({ pitch: 53, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500 })

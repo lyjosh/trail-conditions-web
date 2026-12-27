@@ -9,6 +9,7 @@ import { errorMessage } from '../../api/client'
 import { Button, Status, buttonClass } from '../../components/ui'
 import type { Selection } from '../catalog/selection'
 import { washingtonBounds } from './config'
+import { TrailPreview, type HoveredTrail } from './trail-preview'
 
 const markers = 'viewport-markers'
 const footprints = 'selected-route'
@@ -40,7 +41,11 @@ function markersData(features: MapFeature[]): FeatureCollection<Point, MarkerDat
 
 function buildLayers(map: LibreMap) {
   if (map.getSource(markers)) return
-  map.addSource(markers, { type: 'geojson', data: empty<Point>(), cluster: true, clusterRadius: 34, clusterMaxZoom: 11 })
+  map.addSource(markers, { type: 'geojson', data: empty<Point>(), cluster: true, clusterRadius: 34, clusterMaxZoom: 11,
+    clusterProperties: {
+      trail_count: ['+', ['case', ['==', ['get', 'kind'], 'trailhead'], 1, 0]],
+    },
+  })
   map.addSource(footprints, { type: 'geojson', data: empty<LineString>() })
   map.addSource(selectedPoint, { type: 'geojson', data: empty<Point>() })
   map.addLayer({
@@ -56,6 +61,17 @@ function buildLayers(map: LibreMap) {
     paint: { 'circle-color': '#325645', 'circle-opacity': 0.84,
       'circle-radius': ['step', ['get', 'point_count'], 13, 5, 17, 20, 21],
       'circle-stroke-color': '#f5f0dd', 'circle-stroke-width': 3 },
+  })
+  map.addLayer({
+    id: 'cluster-trail-count', type: 'symbol', source: markers, filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['to-string', ['get', 'trail_count']],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': 13,
+      'text-allow-overlap': true,
+      'text-ignore-placement': true,
+    },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': '#325645', 'text-halo-width': 1 },
   })
   map.addLayer({
     id: points, type: 'circle', source: markers, filter: ['!', ['has', 'point_count']],
@@ -105,6 +121,7 @@ function useViewport(map: LibreMap, enabled: boolean) {
 
 export function MapLayers({ map, selection, onSelect, viewport = true }:
   { map: LibreMap; selection: Selection | null; onSelect?: (selection: Selection | null) => void; viewport?: boolean }) {
+  const [hovered, setHovered] = useState<HoveredTrail | null>(null)
   const extent = useViewport(map, viewport)
   const slug = selection?.kind === 'trailhead' && selection.hasRoute !== false ? selection.slug : ''
   const route = useQuery(catalog.route(slug))
@@ -142,6 +159,27 @@ export function MapLayers({ map, selection, onSelect, viewport = true }:
   }, [map, onSelect])
 
   useEffect(() => {
+    function preview(event: MapLayerMouseEvent) {
+      const feature = event.features?.[0]
+      if (feature?.geometry.type !== 'Point' || feature.properties?.kind !== 'trailhead') {
+        setHovered(null)
+        return
+      }
+      const { slug, name } = feature.properties as MarkerData
+      const [longitude, latitude] = feature.geometry.coordinates
+      setHovered((current) => current?.slug === slug ? current : {
+        slug, name, coordinates: [longitude, latitude],
+      })
+    }
+    const subscriptions = [
+      map.on('mousemove', points, preview),
+      map.on('mouseleave', points, () => setHovered(null)),
+      map.on('movestart', () => setHovered(null)),
+      map.on('click', () => setHovered(null)),
+    ]
+    return () => subscriptions.forEach((subscription) => subscription.unsubscribe())
+  }, [map])
+  useEffect(() => {
     map.getSource<GeoJSONSource>(markers)?.setData(markersData(extent.data?.features ?? []))
   }, [map, extent.data])
 
@@ -174,6 +212,7 @@ export function MapLayers({ map, selection, onSelect, viewport = true }:
 
   return (
     <>
+      {hovered && <TrailPreview key={hovered.slug} map={map} trail={hovered} />}
       {viewport && <Button className="map-overview" tone="secondary" aria-label="Zoom to Washington" onClick={() => {
         onSelect?.(null)
         map.fitBounds(washingtonBounds, { padding: 28, duration: motionTime(), pitch: map.getPitch() })

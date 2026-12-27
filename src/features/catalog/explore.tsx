@@ -31,7 +31,7 @@ function TrailCard({ trail, units, active, onSelect }: {
           </span>
           {(trail.route_type || trail.difficulty) && <span className="result-type">
             {trail.route_type && routeLabels[trail.route_type]}{trail.route_type && trail.difficulty && ' · '}
-            {trail.difficulty && difficultyLabels[trail.difficulty]}
+            {trail.difficulty && difficultyLabels[trail.difficulty]}{trail.difficulty_estimated && ' (estimated)'}
           </span>}
         </div>
       </Select>

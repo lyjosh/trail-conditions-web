@@ -331,3 +331,13 @@ dialog .plan-actions { margin-top: 16px; }
   .site-nav a { padding-inline: 6px; }
 }
 .result-source { display: inline-block; padding: 0 13px 11px; font-size: .82rem; }
+
+.trail-preview-popup { pointer-events: none; }
+.trail-preview-popup .maplibregl-popup-content {
+  padding: 11px 14px; border-radius: 10px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: var(--shadow); font-family: inherit;
+}
+.trail-preview-popup .maplibregl-popup-tip { border-top-color: var(--surface); border-bottom-color: var(--surface); }
+.trail-preview { display: grid; gap: 4px; font-size: .85rem; line-height: 1.4; }
+.trail-preview strong { font-size: .95rem; }
+.trail-preview p { color: var(--muted); }

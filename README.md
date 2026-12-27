@@ -29,7 +29,7 @@ Set public map and API variables at build time. The default `VITE_API_BASE=/api`
 
 ## Basemap
 
-The default map uses USGS Topo raster tiles with MapLibre pan, zoom, rotation and attribution. Set `VITE_BASEMAP_TILES`, `VITE_BASEMAP_ATTRIBUTION`, and optionally `VITE_BASEMAP_TILE_SIZE` for another provider. The tile template must support browser requests from the web origin. [USGS Topo service](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer)
+The 2D map uses OpenFreeMap Liberty with trailheads, summits and selected trail routes drawn above it. Liberty needs no API key. The 3D mode uses the USGS Topo basemap by default. The app falls back to the topographic basemap if the Liberty style cannot load. Set `VITE_BASEMAP_TILES`, `VITE_BASEMAP_ATTRIBUTION`, and optionally `VITE_BASEMAP_TILE_SIZE` to override the topographic tiles. The tile template must support browser requests from the web origin. [OpenFreeMap Liberty](https://openfreemap.org/quick_start/) · [USGS Topo service](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer)
 
 Switch to 3D to enable actual MapLibre terrain and hillshade, then adjust pitch. The USGS basemap supplies cartographic contours where its tiles include them. Mapzen Terrarium is the default elevation source. Change `VITE_TERRAIN_TILES`, `VITE_TERRAIN_ENCODING` (`terrarium` or `mapbox`), and `VITE_TERRAIN_ATTRIBUTION` together for another DEM provider, or set the tile template to `off` to disable terrain. Tile failure falls back to 2D. [MapLibre terrain](https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/) · [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 

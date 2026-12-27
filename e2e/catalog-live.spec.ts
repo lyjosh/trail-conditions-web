@@ -5,6 +5,7 @@ test.skip(!process.env.TRAIL_LIVE_API, 'Requires the seeded Trail Conditions API
 test('searches and filters the real seeded catalog', async ({ page }) => {
   await page.goto('/')
   const results = page.getByRole('complementary', { name: 'Search results' })
+  await page.getByRole('searchbox', { name: 'Search by name' }).fill('hurricane hill')
   await expect(results.getByRole('link', { name: 'View Hurricane Hill details' })).toBeVisible()
   await page.getByRole('searchbox', { name: 'Search by name' }).fill('skyline')
   await expect(results.getByRole('link', { name: 'View Skyline Trail Loop details' })).toBeVisible()
@@ -27,6 +28,8 @@ test('selects actual routes and focuses mapped points', async ({ page }) => {
   const map = page.getByRole('region', { name: 'Topographic map of Washington' })
   await expect(map).toHaveAttribute('data-map-ready', 'true', { timeout: 25_000 })
   const results = page.getByRole('complementary', { name: 'Search results' })
+  const search = page.getByRole('searchbox', { name: 'Search by name' })
+  await search.fill('hurricane hill')
   const line = page.waitForResponse((response) => response.url().includes('/trails/hurricane-hill/route') && response.ok())
   await results.getByRole('button', { name: /Hurricane Hill/ }).click()
   const description = await (await line).json()
@@ -35,8 +38,10 @@ test('selects actual routes and focuses mapped points', async ({ page }) => {
   await expect(map.getByText('Mapped hiking route')).toBeVisible()
   await expect(results.getByRole('button', { name: /Hurricane Hill/ })).toHaveAttribute('aria-pressed', 'true')
 
+  await search.fill('skyline trail loop')
   await results.getByRole('button', { name: /Skyline Trail Loop/ }).click()
   await expect(map.getByText('Trailhead · route unavailable')).toBeVisible()
+  await search.clear()
 
   await page.getByRole('button', { name: 'Peaks', exact: true }).click()
   const summit = results.getByRole('button', { name: /Summit Mount Rainier/ })

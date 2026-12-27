@@ -1032,6 +1032,11 @@ export interface components {
         };
         /** RouteProperties */
         RouteProperties: {
+            /**
+             * Difficulty Estimated
+             * @default false
+             */
+            difficulty_estimated: boolean;
             /** Trail Slug */
             trail_slug: string;
             /**
@@ -1323,6 +1328,11 @@ export interface components {
              * Format: uri
              */
             source_url: string;
+            /**
+             * Difficulty Estimated
+             * @default false
+             */
+            difficulty_estimated: boolean;
             /** Has Route */
             has_route: boolean;
             /** Has Elevation Profile */

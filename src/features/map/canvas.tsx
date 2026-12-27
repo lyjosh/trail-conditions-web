@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AttributionControl, Map as LibreMap, NavigationControl } from 'maplibre-gl'
 import { MapPinned } from 'lucide-react'
 import { Status } from '../../components/ui'
-import { BASEMAP, mapStyle, washingtonBounds } from './config'
+import { BASEMAP, loadMapStyle, washingtonBounds } from './config'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 export function MapCanvas({ children, label = 'Topographic map of Washington' }:
@@ -13,40 +13,45 @@ export function MapCanvas({ children, label = 'Topographic map of Washington' }:
   const [tileError, setTileError] = useState(false)
 
   useEffect(() => {
-    if (!container.current) return
-    let instance: LibreMap
-    try {
-      instance = new LibreMap({
-        container: container.current,
-        style: mapStyle(),
-        bounds: washingtonBounds,
-        fitBoundsOptions: { padding: 28, animate: false },
-        minZoom: 3.5,
-        maxZoom: 18,
-        maxPitch: 65,
-        renderWorldCopies: false,
-        attributionControl: false,
+    const controller = new AbortController()
+    let dispose: (() => void) | undefined
+    void loadMapStyle(controller.signal).then((style) => {
+      if (controller.signal.aborted || !container.current) return
+      let instance: LibreMap
+      try {
+        instance = new LibreMap({
+          container: container.current,
+          style,
+          bounds: washingtonBounds,
+          fitBoundsOptions: { padding: 28, animate: false },
+          minZoom: 3.5,
+          maxZoom: 18,
+          maxPitch: 65,
+          renderWorldCopies: false,
+          attributionControl: false,
+        })
+      } catch {
+        queueMicrotask(() => setFailed(true))
+        return
+      }
+      instance.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
+      instance.addControl(new AttributionControl({ compact: false }), 'bottom-right')
+      instance.once('load', () => setMap(instance))
+      instance.on('error', (event) => {
+        if ('sourceId' in event && event.sourceId === BASEMAP) setTileError(true)
       })
-    } catch {
-      queueMicrotask(() => setFailed(true))
-      return
-    }
-    instance.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
-    instance.addControl(new AttributionControl({ compact: false }), 'bottom-right')
-    instance.once('load', () => setMap(instance))
-    instance.on('error', (event) => {
-      if ('sourceId' in event && event.sourceId === BASEMAP) setTileError(true)
+      instance.on('sourcedata', (event) => {
+        if (event.sourceId === BASEMAP && event.isSourceLoaded && event.sourceDataType === 'content') setTileError(false)
+      })
+      const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => instance.resize()) : null
+      observer?.observe(container.current)
+      dispose = () => {
+        observer?.disconnect()
+        instance.remove()
+        setMap(null)
+      }
     })
-    instance.on('sourcedata', (event) => {
-      if (event.sourceId === BASEMAP && event.isSourceLoaded && event.sourceDataType === 'content') setTileError(false)
-    })
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => instance.resize()) : null
-    observer?.observe(container.current)
-    return () => {
-      observer?.disconnect()
-      instance.remove()
-      setMap(null)
-    }
+    return () => { controller.abort(); dispose?.() }
   }, [])
 
   return (
