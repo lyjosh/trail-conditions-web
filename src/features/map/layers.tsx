@@ -90,7 +90,11 @@ function useViewport(map: LibreMap, enabled: boolean) {
     let timer: number
     const update = () => {
       clearTimeout(timer)
-      timer = window.setTimeout(() => setBox(viewportQuery(map)), 170)
+      timer = window.setTimeout(() => {
+        const next = viewportQuery(map)
+        setBox((current) => current && next && current.west === next.west && current.east === next.east &&
+          current.south === next.south && current.north === next.north ? current : next)
+      }, 170)
     }
     update()
     const listener = map.on('moveend', update)

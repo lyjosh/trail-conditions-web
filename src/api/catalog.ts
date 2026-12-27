@@ -41,6 +41,8 @@ export const catalog = {
     queryFn: ({ signal }) => request<Schemas['ViewportFeatures']>(withQuery('/trails/map', query ?? {}), { signal }),
     enabled: query !== null,
     placeholderData: keepPreviousData,
+    staleTime: 120_000,
+    refetchOnWindowFocus: false,
   }),
   trail: (slug: string) => queryOptions({
     queryKey: ['trail', slug],

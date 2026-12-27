@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import { Compass, Moon, Mountain, Sun } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { Button, buttonClass } from './ui'
+import { Button, Status, buttonClass } from './ui'
 
 type Theme = 'light' | 'dark'
 
@@ -43,7 +43,9 @@ export function Layout({ account }: { account?: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1}><Outlet /></main>
+      <main id="main-content" tabIndex={-1}>
+        <Suspense fallback={<div className="page"><Status>Loading page…</Status></div>}><Outlet /></Suspense>
+      </main>
     </div>
   )
 }

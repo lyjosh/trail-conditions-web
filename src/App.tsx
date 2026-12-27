@@ -1,12 +1,18 @@
+import { lazy } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { Layout } from './components/layout'
 import { buttonClass } from './components/ui'
 import { ExplorePage } from './features/catalog/explore'
-import { TrailDetailPage } from './features/catalog/trail-detail'
-import { TripsDashboard } from './features/trips/dashboard'
-import { TripPlanner } from './features/trips/planner'
 import { AccountLink, RequireAccount } from './features/accounts/access'
-import { LoginPage, RegisterPage, ResetPasswordPage, SettingsPage, VerifyEmailPage } from './features/accounts/pages'
+
+const TrailDetailPage = lazy(() => import('./features/catalog/trail-detail').then((module) => ({ default: module.TrailDetailPage })))
+const TripsDashboard = lazy(() => import('./features/trips/dashboard').then((module) => ({ default: module.TripsDashboard })))
+const TripPlanner = lazy(() => import('./features/trips/planner').then((module) => ({ default: module.TripPlanner })))
+const LoginPage = lazy(() => import('./features/accounts/pages').then((module) => ({ default: module.LoginPage })))
+const RegisterPage = lazy(() => import('./features/accounts/pages').then((module) => ({ default: module.RegisterPage })))
+const ResetPasswordPage = lazy(() => import('./features/accounts/pages').then((module) => ({ default: module.ResetPasswordPage })))
+const SettingsPage = lazy(() => import('./features/accounts/pages').then((module) => ({ default: module.SettingsPage })))
+const VerifyEmailPage = lazy(() => import('./features/accounts/pages').then((module) => ({ default: module.VerifyEmailPage })))
 
 export function App() {
   return (
