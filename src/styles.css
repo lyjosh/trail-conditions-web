@@ -139,7 +139,7 @@ dialog::backdrop { background: #14291ec0; }
 .account-links a { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; font-size: .875rem; }
 .settings-actions { margin-top: 17px; display: grid; justify-items: start; gap: 8px; }
 
-.explore-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: clamp(18px, 2vw, 25px); }
+.explore-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: clamp(18px, 2vw, 25px); }
 .explore-grid { display: grid; grid-template-columns: minmax(285px, 365px) minmax(0, 1fr); gap: 20px; }
 .explore-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
 .explore-controls { display: grid; gap: 11px; padding: 15px; }
@@ -185,8 +185,8 @@ dialog::backdrop { background: #14291ec0; }
 @media (max-width: 850px) {
   .explore-page { --map-height: clamp(320px, 49dvh, 500px); }
   .explore-grid { grid-template-columns: 1fr; gap: 12px; }
-  .explore-grid > .map-shell { grid-row: 1; }
-  .explore-panel { max-height: none; }
+
+  .explore-panel { max-height: clamp(350px, 58dvh, 540px); }
 }
 
 .terrain-controls { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 66px); display: grid; gap: 7px; justify-items: start; }
@@ -197,7 +197,7 @@ dialog::backdrop { background: #14291ec0; }
 .pitch-control { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: .75rem; border: 1px solid var(--line); color: var(--ink); background: var(--surface); border-radius: 7px; box-shadow: var(--shadow); }
 .pitch-control input { width: clamp(65px, 12vw, 102px); accent-color: var(--forest); }
 
-.map-overview { position: absolute; top: 113px; right: 13px; width: 35px; min-height: 34px; padding: 0; box-shadow: var(--shadow); }
+.map-overview { position: absolute; top: 145px; right: 13px; width: 44px; min-height: 44px; padding: 0; box-shadow: var(--shadow); }
 .map-results-info { position: absolute; bottom: 25px; left: 11px; display: grid; justify-items: start; gap: 5px; max-width: calc(100% - 22px); pointer-events: none; }
 .map-selection, .map-legend, .map-source-links { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: .73rem; box-shadow: var(--shadow); }
 .map-selection { display: flex; align-items: center; padding: 9px; gap: 6px; pointer-events: auto; }
@@ -238,7 +238,7 @@ dialog::backdrop { background: #14291ec0; }
 .trips-entry .card { display: grid; justify-items: start; gap: 10px; margin-top: 18px; }
 @media (max-width: 835px) {
   .trail-grid { grid-template-columns: 1fr; }
-  .trail-grid .map-shell { grid-row: 1; --map-height: clamp(310px, 48dvh, 450px); }
+  .trail-grid .map-shell { --map-height: clamp(310px, 48dvh, 450px); }
 }
 
 .elevation-card { min-width: 0; margin-top: 17px; }
@@ -319,3 +319,15 @@ dialog .plan-actions { margin-top: 16px; }
 @media (max-width: 835px) {
   .trip-page .trail-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.explore-grid--list { grid-template-columns: minmax(0, 1fr); }
+.explore-grid--list .explore-panel { max-height: none; }
+.result-content strong { overflow-wrap: anywhere; }
+.map-shell .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.map-shell :focus-visible { outline-offset: -3px; }
+.terrain-segments button { min-height: 40px; }
+@media (max-width: 370px) {
+  .header-inner { padding-inline: 8px; gap: 4px; }
+  .site-nav a { padding-inline: 6px; }
+}
+.result-source { display: inline-block; padding: 0 13px 11px; font-size: .82rem; }

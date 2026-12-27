@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownUp, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Mountain, Route, Search, SlidersHorizontal, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router'
@@ -15,11 +15,12 @@ type ResultMode = 'trails' | 'peaks'
 const pageSize = 12
 
 function TrailCard({ trail, units, active, onSelect }: {
-  trail: TrailResult; units: Units; active: boolean; onSelect: () => void
+  trail: TrailResult; units: Units; active: boolean; onSelect?: () => void
 }) {
+  const Select = onSelect ? 'button' : 'div'
   return (
     <article className={`result-card ${active ? 'result-card--selected' : ''}`}>
-      <button className="result-select" type="button" aria-pressed={active} onClick={onSelect}>
+      <Select className="result-select" type={onSelect ? 'button' : undefined} aria-pressed={onSelect ? active : undefined} onClick={onSelect}>
         <div className="result-icon"><MapPin size={19} aria-hidden /></div>
         <div className="result-content">
           <span className="result-region">{trail.region}</span>
@@ -33,7 +34,7 @@ function TrailCard({ trail, units, active, onSelect }: {
             {trail.difficulty && difficultyLabels[trail.difficulty]}
           </span>}
         </div>
-      </button>
+      </Select>
       <Link to={`/trails/${trail.slug}`} className="result-detail" aria-label={`View ${trail.name} details`}>
         <ArrowUpRight size={19} aria-hidden />
       </Link>
@@ -42,24 +43,26 @@ function TrailCard({ trail, units, active, onSelect }: {
 }
 
 function PeakCard({ peak, units, active, onSelect }: {
-  peak: PeakResult; units: Units; active: boolean; onSelect: () => void
+  peak: PeakResult; units: Units; active: boolean; onSelect?: () => void
 }) {
+  const Select = onSelect ? 'button' : 'div'
   return (
     <article className={`result-card ${active ? 'result-card--selected' : ''}`}>
-      <button className="result-select peak-result" type="button" aria-pressed={active} onClick={onSelect}>
+      <Select className="result-select peak-result" type={onSelect ? 'button' : undefined} aria-pressed={onSelect ? active : undefined} onClick={onSelect}>
         <span className="result-icon"><Mountain size={19} aria-hidden /></span>
         <span className="result-content">
           <span className="result-region">{peak.kind === 'viewpoint' ? 'Viewpoint' : 'Summit'}</span>
           <strong>{peak.name}</strong>
           <span className="result-stats">{peak.elevation_m === null ? peak.provenance.source : elevationText(peak.elevation_m, units)}</span>
         </span>
-      </button>
+      </Select>
+      {!onSelect && <a className="result-source source-link" href={peak.provenance.source_url}>{peak.provenance.source}</a>}
     </article>
   )
 }
 
-function SearchPanel({ selection, select, mode, setMode }: {
-  selection: Selection | null; select: (item: Selection) => void; mode: ResultMode; setMode: (mode: ResultMode) => void
+function SearchPanel({ selection, select, mode, setMode, mapVisible }: {
+  selection: Selection | null; select: (item: Selection) => void; mode: ResultMode; setMode: (mode: ResultMode) => void; mapVisible: boolean
 }) {
   const units = useQuery(accountQuery).data?.units ?? 'imperial'
 
@@ -67,6 +70,11 @@ function SearchPanel({ selection, select, mode, setMode }: {
   const [q, setQuery] = useState('')
   const [filters, setFilters] = useState<TrailFilters>({})
   const [filterOpen, showFilters] = useState(false)
+  const filterButton = useRef<HTMLButtonElement>(null)
+  function closeFilters() {
+    showFilters(false)
+    window.requestAnimationFrame(() => filterButton.current?.focus())
+  }
   const [pagination, setPagination] = useState({ mode, offset: 0 })
   const offset = pagination.mode === mode ? pagination.offset : 0
   const setOffset = (value: number) => setPagination({ mode, offset: value })
@@ -104,7 +112,7 @@ function SearchPanel({ selection, select, mode, setMode }: {
             <button type="button" aria-pressed={mode === 'trails'} onClick={() => changeMode('trails')}>Trails</button>
             <button type="button" aria-pressed={mode === 'peaks'} onClick={() => changeMode('peaks')}>Peaks</button>
           </div>
-          {mode === 'trails' && <Button tone="secondary" onClick={() => showFilters(true)}>
+          {mode === 'trails' && <Button ref={filterButton} tone="secondary" onClick={() => showFilters(true)}>
             <SlidersHorizontal size={16} aria-hidden /> Filters{activeCount ? ` (${activeCount})` : ''}
           </Button>}
         </div>
@@ -130,13 +138,13 @@ function SearchPanel({ selection, select, mode, setMode }: {
         {mode === 'trails' ? trails.data?.items.map((trail) => (
           <TrailCard key={trail.slug} trail={trail} units={units}
             active={selection?.kind === 'trailhead' && selection.slug === trail.slug}
-            onSelect={() => select({ kind: 'trailhead', slug: trail.slug, name: trail.name, hasRoute: trail.has_route,
-              coordinates: [trail.longitude, trail.latitude] })} />
+            onSelect={mapVisible ? () => select({ kind: 'trailhead', slug: trail.slug, name: trail.name, hasRoute: trail.has_route,
+              coordinates: [trail.longitude, trail.latitude] }) : undefined} />
         )) : peaks.data?.items.map((peak) => (
           <PeakCard key={peak.slug} peak={peak} units={units}
             active={selection?.kind === peak.kind && selection.slug === peak.slug}
-            onSelect={() => select({ kind: peak.kind, slug: peak.slug, name: peak.name,
-              coordinates: [peak.longitude, peak.latitude], source: peak.provenance.source, sourceUrl: peak.provenance.source_url })} />
+            onSelect={mapVisible ? () => select({ kind: peak.kind, slug: peak.slug, name: peak.name,
+              coordinates: [peak.longitude, peak.latitude], source: peak.provenance.source, sourceUrl: peak.provenance.source_url }) : undefined} />
         ))}
         {(total > pageSize || offset > 0) && <div className="paging">
           <Button tone="secondary" disabled={offset === 0} aria-label="Previous results" onClick={() => setOffset(offset - pageSize)}>
@@ -148,8 +156,8 @@ function SearchPanel({ selection, select, mode, setMode }: {
           </Button>
         </div>}
       </div>
-      {filterOpen && <FiltersDialog value={filters} units={units} onClose={() => showFilters(false)}
-        onApply={(next) => { setFilters(next); setOffset(0); showFilters(false) }} />}
+      {filterOpen && <FiltersDialog value={filters} units={units} onClose={closeFilters}
+        onApply={(next) => { setFilters(next); setOffset(0); closeFilters() }} />}
     </aside>
   )
 }
@@ -157,16 +165,20 @@ function SearchPanel({ selection, select, mode, setMode }: {
 export function ExplorePage() {
   const [selection, select] = useState<Selection | null>(null)
   const [mode, setMode] = useState<ResultMode>('trails')
+  const [mapVisible, setMapVisible] = useState(true)
   const selectMapFeature = useCallback((item: Selection | null) => {
     select(item)
     if (item) setMode(item.kind === 'trailhead' ? 'trails' : 'peaks')
   }, [])
   return (
     <div className="page explore-page">
-      <div className="explore-heading"><h1>Explore Washington</h1></div>
-      <div className="explore-grid">
-        <SearchPanel selection={selection} select={select} mode={mode} setMode={setMode} />
-        <CatalogMap selection={selection} onSelect={selectMapFeature} />
+      <div className="explore-heading">
+        <h1>Explore Washington</h1>
+        <Button tone="secondary" aria-pressed={!mapVisible} onClick={() => setMapVisible(!mapVisible)}>List only</Button>
+      </div>
+      <div className={mapVisible ? 'explore-grid' : 'explore-grid explore-grid--list'}>
+        <SearchPanel mapVisible={mapVisible} selection={mapVisible ? selection : null} select={select} mode={mode} setMode={setMode} />
+        {mapVisible && <CatalogMap selection={selection} onSelect={selectMapFeature} />}
       </div>
     </div>
   )

@@ -27,11 +27,11 @@ export function Dialog({ title, open, onClose, children }:
   useEffect(() => {
     const element = dialog.current
     if (open && element && !element.open) element.showModal()
-    if (!open && element?.open) element.close()
+    return () => { if (element?.open) element.close() }
   }, [open])
 
   return (
-    <dialog ref={dialog} aria-labelledby={label} onCancel={() => onClose()}>
+    <dialog ref={dialog} aria-labelledby={label} onCancel={(event) => { event.preventDefault(); onClose() }}>
       <div className="dialog-heading">
         <h2 id={label}>{title}</h2>
         <Button tone="plain" onClick={onClose} aria-label="Close dialog"><X size={19} /></Button>
