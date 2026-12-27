@@ -1,10 +1,12 @@
 # Trailmark
 
-Washington hiking and trip planning. The frontend uses React, TypeScript and Vite. The sibling `trail-conditions-api` repository provides the catalog and account API.
+Explore Washington trails and summits in a searchable list or an interactive topographic map. Trailmark shows sourced routes and elevation profiles and lets signed-in users save private trips, dates, notes and packing checklists. The planner brings together daylight estimates, date-scoped forecasts, and current road and weather reports.
+
+The frontend uses React, TypeScript, Vite, MapLibre and Recharts. The sibling `trail-conditions-api` repository provides the FastAPI, PostGIS and Redis services.
 
 ## Local development
 
-Use Node 24 and pnpm 11.25. Start the API on port 8000, then run the following from this repository.
+Use Node 24 and pnpm 11.25. Apply Alembic head `0005` and seed and start the API on port 8000. From this repository, install and run Vite.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -15,6 +17,16 @@ Open [the Vite app](http://127.0.0.1:5173). Copy `.env.example` to `.env` to ove
 
 To start both repositories in Docker Compose, clone the two checkouts alongside each other, configure the backend's `.env`, and run `docker compose up --build` here. The web Compose file includes the existing API services and keeps their project name and database volume. Use `pnpm lint`, `pnpm test` and `pnpm build` to verify local changes.
 
+## Production build
+
+Run `pnpm build` to generate `dist/`. Build the unprivileged NGINX image with `docker build --target production .`, or start the complete stack from the sibling checkouts with the production overlay.
+
+```sh
+docker compose -f compose.yaml -f compose.production.yaml up --build --wait
+```
+
+Set public map and API variables at build time. The default `VITE_API_BASE=/api` uses the proxy at `TRAIL_PROXY_UPSTREAM`, which defaults to `http://api:8000` inside Compose. The production identity configuration requires HTTPS and explicit browser origins. See the AWS and local production instructions in `trail-conditions-api/docs/DEPLOYMENT.md`.
+
 ## Basemap
 
 The default map uses USGS Topo raster tiles with MapLibre pan, zoom, rotation and attribution. Set `VITE_BASEMAP_TILES`, `VITE_BASEMAP_ATTRIBUTION`, and optionally `VITE_BASEMAP_TILE_SIZE` for another provider. The tile template must support browser requests from the web origin. [USGS Topo service](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer)
@@ -23,6 +35,6 @@ Switch to 3D to enable actual MapLibre terrain and hillshade, then adjust pitch.
 
 ## Verification and handoff
 
-Use `pnpm lint`, `pnpm test` and `pnpm build`. For Chromium tests, run `pnpm exec playwright install chromium` and `pnpm test:e2e`. To use installed Chromium instead, set `TRAIL_TEST_BROWSER` to its executable. For the live catalog and account browser tests, set `TRAIL_LIVE_API=1`, point `TRAIL_API_TARGET` to a seeded test API, and add `http://127.0.0.1:4175` to the API's allowed origins. Use a test database for registration and settings tests.
+Use `pnpm lint`, `pnpm test` and `pnpm build`. For Chromium tests, run `pnpm exec playwright install chromium` and `pnpm test:e2e`. To use installed Chromium instead, set `TRAIL_TEST_BROWSER` to its executable. For the live catalog and account browser tests, set `TRAIL_LIVE_API=1`, point `TRAIL_API_TARGET` to a seeded test API, and add `http://127.0.0.1:4175` to the API's allowed origins. Use a test database for registration and settings tests. Set `TRAIL_TEST_WEB_URL` to the running production frontend URL to exercise the compiled app through its proxy. The browser workflow supports an API ref through its manual input or the `TRAIL_API_CI_REF` repository variable.
 
-Regenerate API types with `pnpm exec openapi-typescript http://127.0.0.1:8000/openapi.json -o src/api/schema.generated.ts` while the intended API revision is running. The [Session 3 handoff](docs/HANDOFF.md) covers the implemented routes and upcoming planner integration.
+Regenerate API types with `pnpm exec openapi-typescript http://127.0.0.1:8000/openapi.json -o src/api/schema.generated.ts` while the intended API revision is running. The [project handoff](docs/HANDOFF.md) lists completed workflows, verification and remaining deployment checks.

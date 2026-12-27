@@ -2,7 +2,7 @@
 
 ## Last completed session
 
-Session 4 implements the private My Trips dashboard, planner, packing checklist and trip conditions. Both repositories use `codex/hiking-companion-session-4`. The consolidated report is `trail-conditions-api/docs/sessions/SESSION_04.md` in the adjacent API checkout. The previous web report remains in [SESSION_03.md](sessions/SESSION_03.md).
+Session 5 completed the scheduled application work. Both repositories use `codex/hiking-companion-session-5`. The consolidated release report is `trail-conditions-api/docs/sessions/SESSION_05.md` in the adjacent API checkout. The previous web report remains in [SESSION_03.md](sessions/SESSION_03.md).
 
 ## Start the stack
 
@@ -33,4 +33,8 @@ The Vite proxy forwards `/api` to `TRAIL_API_TARGET`, which defaults to `http://
 | Conditions | Date-scoped hourly forecast, daylight estimate, current station weather and snowpack, estimated trail hazards and official vehicle access. Partial data and warning severity are visible. |
 | API client | `src/api/schema.generated.ts` mirrors the API's OpenAPI. `src/api/client.ts` handles transport, CSRF, credentials and errors. Private trip queries are keyed by account ID. |
 
-For Session 5, use the API handoff for blockers and verification. Review planner keyboard and mobile behavior, cold-load map and chart performance, production proxy and authentication, monitoring, and an end-to-end Compose smoke test. Basemap and DEM layers require tile-host access, and conditions depend on public upstream providers.
+## Release verification
+
+Type checking, lint, 10 Vitest tests and the Vite build passed. All 14 Chromium tests passed through the compiled frontend, native NGINX and the seeded native API. The production Compose configuration passed validation. Docker runtime and live Redis remain unverified on this workstation, and the workflows have no observed hosted run for these branches.
+
+If a deployed browser cannot load the API, check `/api/ready`, the proxy upstream and the API origin allowlist. If client-side pages return 404 on refresh, check the SPA rewrite and the separate asset and API paths. Basemap and DEM layers require browser access to their tile hosts. See the [frontend setup and production build](../README.md) and adjacent API handoff.
