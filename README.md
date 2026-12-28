@@ -6,6 +6,20 @@ The frontend uses React, TypeScript, Vite, MapLibre and Recharts. The sibling `t
 
 ## Local development
 
+On Windows, start the local database, API, and web app with one command from this repository:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+For VS Code's **Git Bash** terminal, run `bash start.sh` instead. The Bash launcher forwards options to the same Windows startup script; for example, `bash start.sh -SetupOnly`. It requires Git Bash on Windows rather than WSL or Linux.
+
+pnpm is only needed when frontend dependencies need installing. If it is missing, the script uses npm's `npx` to run the pnpm version pinned in `package.json` automatically (requires network access on first use).
+
+The script expects the sibling `trail-conditions-api` checkout with its Python virtual environment installed, Node 24 or newer (with npm), and PostgreSQL with PostGIS. It discovers the existing PostgreSQL binaries at `../trail-conditions-api/.venv/postgresql/pgsql/bin`; use `-PostgresBin 'C:\path\to\pgsql\bin'` for another installation or `-ApiPath` for another API checkout. It creates a separate database on localhost port 55440, generates credentials in the ignored `.local/startup` directory, applies migrations, and seeds missing catalog records on every run. It installs frontend dependencies if needed. Existing Redis settings are honored; Redis is otherwise optional for development.
+
+Open http://127.0.0.1:5173 after startup. Ctrl+C stops the API and database started by the script; database contents persist for the next run. API logs are in `.local/startup/api.log` and `api-error.log`. Keep the generated password file private. Use `-SetupOnly` to initialize and check the database without starting the apps. Ports 8000 and 5173 must be free before starting. The script sets API configuration only for its child processes and restores the calling shell's environment afterward.
+
 Use Node 24 and pnpm 11.25. Apply Alembic head `0005` and seed and start the API on port 8000. From this repository, install and run Vite.
 
 ```sh
