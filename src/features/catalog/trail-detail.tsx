@@ -56,8 +56,8 @@ export function TrailDetailPage() {
               <div className="fact-heading">
                 <h2>Trail overview</h2>
                 <div className="segments" role="group" aria-label="Display units">
-                  <button type="button" aria-label="Miles and feet" aria-pressed={units === 'imperial'} onClick={() => setUnitOverride('imperial')}>mi / ft</button>
-                  <button type="button" aria-label="Kilometers and meters" aria-pressed={units === 'metric'} onClick={() => setUnitOverride('metric')}>km / m</button>
+                  <button type="button" aria-label="mi / ft (miles and feet)" aria-pressed={units === 'imperial'} onClick={() => setUnitOverride('imperial')}>mi / ft</button>
+                  <button type="button" aria-label="km / m (kilometers and meters)" aria-pressed={units === 'metric'} onClick={() => setUnitOverride('metric')}>km / m</button>
                 </div>
               </div>
               <dl className="trail-stats">

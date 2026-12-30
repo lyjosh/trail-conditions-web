@@ -28,6 +28,7 @@
   --ink: #162d23;
   --muted: #546359;
   --line: #d8ded2;
+  --control-line: #708074;
   --forest: #235540;
   --forest-hover: #173d2d;
   --on-forest: #fffdf7;
@@ -49,6 +50,7 @@
   --ink: #eff4ea;
   --muted: #b6c9bb;
   --line: #355247;
+  --control-line: #82968a;
   --forest: #bad5a8;
   --forest-hover: #d9ead2;
   --on-forest: #14291e;
@@ -94,14 +96,14 @@ h3 { font-size: 1.05rem; font-weight: 700; }
 }
 .button--primary { background: var(--forest); color: var(--on-forest); }
 .button--primary:hover { background: var(--forest-hover); }
-.button--secondary { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.button--secondary { border-color: var(--control-line); background: var(--surface); color: var(--ink); }
 .button--secondary:hover, .button--plain:hover { background: var(--surface-alt); }
 .button--plain { background: transparent; color: var(--ink); }
 .button:disabled { opacity: .58; }
 .field { display: grid; gap: 6px; font-size: .875rem; font-weight: 600; }
 .field small { font-weight: 400; color: var(--muted); }
 .control {
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--control-line);
   border-radius: 8px; padding: 10px 12px; min-height: 42px; min-width: 0; width: 100%;
 }
 .control::placeholder { color: var(--muted); }
@@ -197,6 +199,10 @@ dialog::backdrop { background: #14291ec0; }
 .terrain-segments button:disabled { opacity: .55; }
 .pitch-control { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: .75rem; border: 1px solid var(--line); color: var(--ink); background: var(--surface); border-radius: 7px; box-shadow: var(--shadow); }
 .pitch-control input { width: clamp(65px, 12vw, 102px); accent-color: var(--forest); }
+.map-movement { color: var(--ink); background: var(--surface); border: 1px solid var(--control-line); border-radius: 8px; }
+.map-movement summary { min-height: 32px; padding: 5px 9px; cursor: pointer; font-size: .8rem; font-weight: 700; }
+.map-movement > div { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; padding: 4px; }
+.map-movement .button { padding: 0; min-height: 34px; }
 
 .map-overview { position: absolute; top: 145px; right: 13px; width: 44px; min-height: 44px; padding: 0; box-shadow: var(--shadow); }
 .map-results-info { position: absolute; bottom: 25px; left: 11px; display: grid; justify-items: start; gap: 5px; max-width: calc(100% - 22px); pointer-events: none; }
@@ -251,6 +257,10 @@ dialog::backdrop { background: #14291ec0; }
 .profile-stats dd { font-size: 1.23rem; font-weight: 700; }
 .elevation-chart { width: 100%; min-width: 0; height: clamp(210px, 31vw, 295px); }
 .profile-note { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+.elevation-samples summary { min-height: 32px; padding-block: 4px; font-weight: 700; cursor: pointer; }
+.elevation-samples table { width: 100%; border-collapse: collapse; text-align: left; }
+.elevation-samples caption { text-align: left; padding-block: 4px; }
+.elevation-samples th, .elevation-samples td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
 @media (max-width: 540px) {
   .profile-stats { gap: 9px 12px; }
   .profile-stats div { min-width: 80px; }
@@ -342,6 +352,7 @@ dialog .plan-actions { margin-top: 16px; }
 
 .trail-preview-popup { pointer-events: none; }
 .trail-preview-popup .maplibregl-popup-content {
+  pointer-events: auto;
   padding: 11px 14px; border-radius: 10px; background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); box-shadow: var(--shadow); font-family: inherit;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { FeatureCollection, Point, LineString } from 'geojson'
 import { LocateFixed, MapPin, Mountain, X } from 'lucide-react'
@@ -130,6 +130,7 @@ function filteredViewport(box: ViewportQuery | null, area?: SearchArea, filters?
 export function MapLayers({ map, selection, onSelect, viewport = true, filters, area, onSearchArea }:
   CatalogMapProps & { map: LibreMap }) {
   const [hovered, setHovered] = useState<HoveredTrail | null>(null)
+  const previewTimer = useRef<number | undefined>(undefined)
   const location = useLocation()
   const box = useViewport(map, viewport)
   const extent = useQuery(catalog.viewport(filteredViewport(box, area, filters)))
@@ -175,6 +176,13 @@ export function MapLayers({ map, selection, onSelect, viewport = true, filters, 
   }, [map, onSelect])
 
   useEffect(() => {
+    let dismissed: string | undefined
+    let previewSlug: string | undefined
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      dismissed = previewSlug
+      setHovered(null)
+    }
     function preview(event: MapLayerMouseEvent) {
       const feature = event.features?.[0]
       if (feature?.geometry.type !== 'Point' || feature.properties?.kind !== 'trailhead') {
@@ -182,6 +190,9 @@ export function MapLayers({ map, selection, onSelect, viewport = true, filters, 
         return
       }
       const { slug, name } = feature.properties as MarkerData
+      if (dismissed === slug) return
+      previewSlug = slug
+      window.clearTimeout(previewTimer.current)
       const [longitude, latitude] = feature.geometry.coordinates
       setHovered((current) => current?.slug === slug ? current : {
         slug, name, coordinates: [longitude, latitude],
@@ -189,11 +200,20 @@ export function MapLayers({ map, selection, onSelect, viewport = true, filters, 
     }
     const subscriptions = [
       map.on('mousemove', points, preview),
-      map.on('mouseleave', points, () => setHovered(null)),
+      map.on('mouseleave', points, () => {
+        dismissed = undefined
+        window.clearTimeout(previewTimer.current)
+        previewTimer.current = window.setTimeout(() => setHovered(null), 250)
+      }),
       map.on('movestart', () => setHovered(null)),
       map.on('click', () => setHovered(null)),
     ]
-    return () => subscriptions.forEach((subscription) => subscription.unsubscribe())
+    window.addEventListener('keydown', dismiss)
+    return () => {
+      subscriptions.forEach((subscription) => subscription.unsubscribe())
+      window.removeEventListener('keydown', dismiss)
+      window.clearTimeout(previewTimer.current)
+    }
   }, [map])
   useEffect(() => {
     map.getSource<GeoJSONSource>(markers)?.setData(markersData(extent.data?.features ?? []))
@@ -228,7 +248,8 @@ export function MapLayers({ map, selection, onSelect, viewport = true, filters, 
 
   return (
     <>
-      {hovered && <TrailPreview key={hovered.slug} map={map} trail={hovered} />}
+      {hovered && <TrailPreview key={hovered.slug} map={map} trail={hovered}
+        onEnter={() => window.clearTimeout(previewTimer.current)} onLeave={() => setHovered(null)} />}
       {viewport && <Button className="map-overview" tone="secondary" aria-label="Zoom to Washington" onClick={() => {
         onSelect?.(null)
         map.fitBounds(washingtonBounds, { padding: 28, duration: motionTime(), pitch: map.getPitch() })

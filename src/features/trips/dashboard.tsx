@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, CalendarDays, List, Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
@@ -13,6 +13,7 @@ import { dateLabel, todayPacific } from './dates'
 const sections = { upcoming: 'Upcoming', undated: 'Undated plans', past: 'Past plans', completed: 'Completed' } as const
 
 function Calendar({ items }: { items: TripSummary[] }) {
+  const heading = useId()
   const [month, setMonth] = useState(() => todayPacific().slice(0, 7))
   const [year, index] = month.split('-').map(Number)
   const first = new Date(Date.UTC(year, index - 1, 1))
@@ -23,16 +24,17 @@ function Calendar({ items }: { items: TripSummary[] }) {
   }
   return <Card className="trip-calendar">
     <div className="trip-row"><Button tone="secondary" onClick={() => shift(-1)}>Previous month</Button>
-      <h2>{new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first)}</h2>
+      <h2 id={heading} aria-live="polite">{new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first)}</h2>
       <Button tone="secondary" onClick={() => shift(1)}>Next month</Button></div>
-    <table aria-label="Trip calendar">
+    <table aria-labelledby={`${heading}-calendar ${heading}`}>
+      <caption id={`${heading}-calendar`} className="sr-only">Trip calendar</caption>
       <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
       <tbody>{Array.from({ length: Math.ceil((days + offset) / 7) }, (_, row) =>
         <tr key={row}>{Array.from({ length: 7 }, (_, col) => {
           const day = row * 7 + col - offset + 1
           const date = day >= 1 && day <= days ? `${month}-${String(day).padStart(2, '0')}` : null
-          return <td key={col}>{date && <><span>{day}</span>{items.filter((trip) => trip.planned_on === date).map((trip) =>
-            <Link key={trip.id} to={`/trips/${trip.id}`} title={trip.trail.name}>{trip.trail.name}</Link>)}</>}</td>
+          return <td key={col}>{date && <><time dateTime={date}>{day}</time>{items.filter((trip) => trip.planned_on === date).map((trip) =>
+            <Link key={trip.id} to={`/trips/${trip.id}`}>{trip.trail.name}<span className="sr-only">, {dateLabel(date)}</span></Link>)}</>}</td>
         })}</tr>,
       )}</tbody>
     </table>

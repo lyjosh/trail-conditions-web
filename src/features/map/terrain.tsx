@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Map, RasterDEMSourceSpecification } from 'maplibre-gl'
 import { Layers2, Mountain } from 'lucide-react'
-import { Status } from '../../components/ui'
+import { Button, Status } from '../../components/ui'
 import { showTopographicBasemap } from './config'
 
 const terrainSource = 'terrain-elevation'
@@ -95,14 +95,26 @@ export function TerrainControls({ map }: { map: Map }) {
       {active && (
         <label className="pitch-control">
           <span>Map pitch</span>
-          <input type="range" min={0} max={65} value={pitch} onChange={(event) => {
+          <input type="range" min={0} max={65} value={pitch} aria-valuetext={`${pitch} degrees`} onChange={(event) => {
             const next = Number(event.target.value)
             setPitch(next)
             map.jumpTo({ pitch: next })
           }} />
-          <output>{pitch}°</output>
+          <span aria-hidden>{pitch}°</span>
         </label>
       )}
+      <details className="map-movement">
+        <summary>Move map</summary>
+        <div role="group" aria-label="Map movement">
+          {([
+            ['Pan up', '↑', [0, -100]], ['Pan left', '←', [-100, 0]],
+            ['Pan right', '→', [100, 0]], ['Pan down', '↓', [0, 100]],
+          ] as const).map(([name, symbol, [x, y]]) => <Button key={name} tone="secondary" aria-label={name}
+            onClick={() => map.panBy([x, y], { duration: 0 })}>{symbol}</Button>)}
+          <Button tone="secondary" aria-label="Rotate map counterclockwise" onClick={() => map.jumpTo({ bearing: map.getBearing() - 30 })}>↶</Button>
+          <Button tone="secondary" aria-label="Rotate map clockwise" onClick={() => map.jumpTo({ bearing: map.getBearing() + 30 })}>↷</Button>
+        </div>
+      </details>
       {broken && <Status>Elevation tiles unavailable. The 2D map is active.</Status>}
     </div>
   )

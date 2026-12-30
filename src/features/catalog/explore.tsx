@@ -23,8 +23,8 @@ function TrailCard({ trail, units, active, onSelect }: {
   return (
     <article className={`result-card ${active ? 'result-card--selected' : ''}`}>
       <Select className="result-select" type={onSelect ? 'button' : undefined} aria-pressed={onSelect ? active : undefined} onClick={onSelect}>
-        <div className="result-icon"><MapPin size={19} aria-hidden /></div>
-        <div className="result-content">
+        <span className="result-icon"><MapPin size={19} aria-hidden /></span>
+        <span className="result-content">
           <span className="result-region">{trail.region}</span>
           <strong>{trail.name}</strong>
           <span className="result-stats">
@@ -35,7 +35,7 @@ function TrailCard({ trail, units, active, onSelect }: {
             {trail.route_type && routeLabels[trail.route_type]}{trail.route_type && trail.difficulty && ' · '}
             {trail.difficulty && difficultyLabels[trail.difficulty]}{trail.difficulty_estimated && ' (estimated)'}
           </span>}
-        </div>
+        </span>
       </Select>
       <Link to={`/trails/${trail.slug}`} state={{ exploreSearch: location.search }} className="result-detail" aria-label={`View ${trail.name} details`}>
         <ArrowUpRight size={19} aria-hidden />

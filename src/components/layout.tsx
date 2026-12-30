@@ -1,6 +1,6 @@
-import { Suspense, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Compass, Moon, Mountain, Sun } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Button, Status, buttonClass } from './ui'
 
 type Theme = 'light' | 'dark'
@@ -13,6 +13,27 @@ function currentTheme(): Theme {
 
 export function Layout({ account }: { account?: ReactNode }) {
   const [theme, setTheme] = useState(currentTheme)
+  const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const previousPath = useRef(pathname)
+
+  useEffect(() => {
+    const content = main.current
+    if (!content) return
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
+      content.focus({ preventScroll: true })
+      if (window.scrollX || window.scrollY) window.scrollTo(0, 0)
+    }
+    function updateTitle() {
+      const heading = content?.querySelector('h1')?.textContent?.trim()
+      document.title = heading ? `${heading} | Trailmark` : 'Trailmark | Washington hiking'
+    }
+    updateTitle()
+    const observer = new MutationObserver(updateTitle)
+    observer.observe(content, { childList: true, subtree: true, characterData: true })
+    return () => observer.disconnect()
+  }, [pathname])
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light'
     localStorage.setItem('trailmark-theme', next)
@@ -43,7 +64,7 @@ export function Layout({ account }: { account?: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" ref={main} tabIndex={-1}>
         <Suspense fallback={<div className="page"><Status>Loading page…</Status></div>}><Outlet /></Suspense>
       </main>
     </div>
