@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectAccessible } from './axe'
 import { serveBasemapFixture } from './map-fixture'
 
 test.skip(!process.env.TRAIL_LIVE_API, 'Requires the seeded Trail Conditions API')
@@ -163,6 +164,7 @@ test('registers, signs in to continue a trip, saves preferences and signs out', 
   await page.getByLabel('Distance and elevation').selectOption('metric')
   await page.getByRole('button', { name: 'Save settings' }).click()
   await expect(page.getByText('Preferences saved.')).toBeVisible()
+  await expectAccessible(page)
   await page.reload()
   await expect(page.getByLabel('Display name')).toHaveValue('Trail Tester')
   await page.getByRole('button', { name: 'Sign out' }).click()
@@ -180,8 +182,13 @@ test('renders a sourced elevation chart on mobile and reports missing samples', 
   await expect(profile.locator('.recharts-area')).toBeVisible()
   await expect(profile.getByRole('definition').filter({ hasText: '3.3 mi' })).toBeVisible()
   await expect(profile.getByRole('link', { name: 'USGS 3DEP' })).toBeVisible()
+  await profile.getByText('Elevation data table', { exact: true }).click()
+  const samples = profile.getByRole('table', { name: 'Elevation samples along the mapped route' })
+  await expect(samples.getByRole('columnheader', { name: 'Distance (mi)' })).toBeVisible()
   await page.getByRole('button', { name: 'Kilometers and meters' }).click()
+  await expect(samples.getByRole('columnheader', { name: 'Elevation (m)' })).toBeVisible()
   await expect(profile.getByRole('definition').filter({ hasText: '5.3 km' })).toBeVisible()
+  await expectAccessible(page)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await page.goto('/trails/skyline-trail-loop')
   await expect(page.getByText('An elevation profile is unavailable for this trail.')).toBeVisible()

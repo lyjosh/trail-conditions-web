@@ -53,4 +53,6 @@ Switch to 3D to enable actual MapLibre terrain and hillshade, then adjust pitch.
 
 Use `pnpm lint`, `pnpm test` and `pnpm build`. For Chromium tests, run `pnpm exec playwright install chromium` and `pnpm test:e2e`. To use installed Chromium instead, set `TRAIL_TEST_BROWSER` to its executable. For the live catalog and account browser tests, set `TRAIL_LIVE_API=1`, point `TRAIL_API_TARGET` to a seeded test API, and add `http://127.0.0.1:4175` to the API's allowed origins. Use a test database for registration and settings tests. Set `TRAIL_TEST_WEB_URL` to the running production frontend URL to exercise the compiled app through its proxy. The browser workflow supports an API ref through its manual input or the `TRAIL_API_CI_REF` repository variable.
 
+The browser suite runs axe checks for WCAG 2.2 A and AA on the pages it exercises. Before release, also verify the deployed map and list, account forms, calendar, elevation table, and trip planner with a keyboard and a screen reader. Automated checks cover only rules and page states they can evaluate.
+
 Regenerate API types with `pnpm exec openapi-typescript http://127.0.0.1:8000/openapi.json -o src/api/schema.generated.ts` while the intended API revision is running. The [project handoff](docs/HANDOFF.md) lists completed workflows, verification and remaining deployment checks.

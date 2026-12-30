@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectAccessible } from './axe'
 import type { TripConditions } from '../src/api/trips'
 
 test.skip(!process.env.TRAIL_LIVE_API, 'Requires the seeded Trail Conditions API')
@@ -94,6 +95,7 @@ test('plans a trip after signing in and persists edits, completion and deletion'
     }),
   }))
   expect(layout.width, layout.overflows.join(', ')).toBe(390)
+  await expectAccessible(page)
   await expect(page.getByLabel('Start time')).toHaveValue('08:30')
   await expect(page.getByLabel('Hiking pace')).toHaveValue('3.5')
   await expect(page.getByLabel('Personal notes')).toHaveValue('Meet at the lower parking lot')
