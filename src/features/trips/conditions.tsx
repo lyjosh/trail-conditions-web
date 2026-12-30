@@ -26,6 +26,19 @@ const forecasts = {
   stale: 'This hourly forecast is stale.',
   unconfirmed: 'Forecast freshness is unconfirmed.',
 }
+const forecastSummary = {
+  available: 'Hourly forecast available',
+  unavailable: 'Unavailable',
+  out_of_range: 'Outside the forecast window',
+  stale: 'Stale',
+  unconfirmed: 'Freshness unconfirmed',
+}
+const hazardSummary = {
+  lower_concern: 'Lower estimated concern',
+  elevated_concern: 'Elevated estimated concern',
+  high_concern: 'High estimated concern',
+  insufficient_data: 'Insufficient data',
+}
 const components = {
   nws_station: 'NWS station', nws_current: 'NWS current observations', nws_history: 'NWS station history',
   usgs_elevation: 'USGS elevation', usda_snowpack: 'USDA snowpack',
@@ -144,13 +157,25 @@ function Forecast({ data, units }: { data: TripConditions; units: Units }) {
 }
 
 export function TripWeather({ data, units }: { data: TripConditions; units: Units }) {
-  const { plan, same_day_advice: advice } = data
+  const { plan, access, forecast, estimate, same_day_advice: advice } = data
   const window = plan.daylight_window
   const todayWindow = advice?.start_window
   const label = useId()
+  const freshness = estimate?.data_freshness
   return <Card className="trip-weather" aria-labelledby={label}>
     <div className="trip-row"><h2 id={label}>Conditions and daylight</h2>
       <p className="muted">Checked {observationLabel(data.checked_at)}</p></div>
+    <dl className="trip-conditions-summary">
+      <div><dt>Vehicle access now</dt><dd>{access ? accessLabel[access.status] : 'Unavailable'}</dd>
+        {access && <dd className="muted">{sourceLabel[access.source_status]} · Checked {observationLabel(access.checked_at)}</dd>}</div>
+      <div><dt>{plan.planned_on ? `Forecast for ${dateLabel(plan.planned_on)}` : 'Next 24 hours'}</dt>
+        <dd>{forecastSummary[plan.forecast_status]}</dd>
+        {forecast?.updated_at && <dd className="muted">Updated {observationLabel(forecast.updated_at)}</dd>}</div>
+      <div><dt>Estimated hazards now</dt><dd>{estimate ? hazardSummary[estimate.overall] : 'Unavailable'}</dd>
+        {estimate && <dd className="muted">Confidence {estimate.confidence.level} · {observationLabel(estimate.estimated_at)}</dd>}</div>
+      <div><dt>Observation freshness</dt>
+        <dd>{freshness ? `Station: ${freshness.current_observation.status} · Snowpack: ${freshness.nearby_snowpack.status}` : 'Unconfirmed'}</dd></div>
+    </dl>
     {plan.warnings.length > 0 && <ul className="trip-warnings" aria-label="Trip warnings">
       {plan.warnings.map((warning) => <li key={warning.code} data-severity={warning.severity}>
         <strong>{severityLabel[warning.severity]} · {warningLabel[warning.kind]}</strong><p>{warning.message}</p>
@@ -169,9 +194,10 @@ export function TripWeather({ data, units }: { data: TripConditions; units: Unit
         : <p>Today’s conditions-informed start estimate unavailable.</p>)}
     </div>
     <Forecast data={data} units={units} />
-    <div className="conditions-section"><h3>Current snapshot</h3><p className="muted">
-      Nearby weather, trail estimates and access reports describe current conditions. Check again before departure.
-    </p></div>
-    <Snapshot data={data} units={units} />
+    <details className="conditions-evidence">
+      <summary>Current weather, hazards and access details</summary>
+      <p className="muted">Nearby weather, trail estimates and access reports describe current conditions. Check again before departure.</p>
+      <Snapshot data={data} units={units} />
+    </details>
   </Card>
 }
