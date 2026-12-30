@@ -1614,9 +1614,6 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string | null;
-                limit?: number;
-                offset?: number;
-                sort_order?: "asc" | "desc";
                 region?: string | null;
                 min_distance_km?: number | null;
                 max_distance_km?: number | null;
@@ -1624,6 +1621,13 @@ export interface operations {
                 max_elevation_gain_m?: number | null;
                 difficulty?: ("easy" | "moderate" | "hard") | null;
                 route_type?: ("loop" | "out_and_back" | "point_to_point") | null;
+                west?: number | null;
+                south?: number | null;
+                east?: number | null;
+                north?: number | null;
+                limit?: number;
+                offset?: number;
+                sort_order?: "asc" | "desc";
                 sort_by?: "name" | "distance" | "elevation_gain" | "slug";
             };
             header?: never;
@@ -1655,6 +1659,10 @@ export interface operations {
     search_peaks_peaks_search_get: {
         parameters: {
             query?: {
+                west?: number | null;
+                south?: number | null;
+                east?: number | null;
+                north?: number | null;
                 q?: string | null;
                 limit?: number;
                 offset?: number;
@@ -1691,11 +1699,20 @@ export interface operations {
     viewport_features_trails_map_get: {
         parameters: {
             query: {
+                q?: string | null;
+                region?: string | null;
+                min_distance_km?: number | null;
+                max_distance_km?: number | null;
+                min_elevation_gain_m?: number | null;
+                max_elevation_gain_m?: number | null;
+                difficulty?: ("easy" | "moderate" | "hard") | null;
+                route_type?: ("loop" | "out_and_back" | "point_to_point") | null;
                 west: number;
                 south: number;
                 east: number;
                 north: number;
                 limit?: number;
+                mode?: ("trails" | "peaks") | null;
             };
             header?: never;
             path?: never;

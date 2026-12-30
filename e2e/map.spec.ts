@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { serveBasemapFixture } from './map-fixture'
 
 async function openMap(page: Page, withTrail = false) {
+  await serveBasemapFixture(page)
   await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: { detail: 'Authentication required' } }))
   await page.route('**/api/trails/search?*', (route) => route.fulfill({ json: {
     items: withTrail ? [{

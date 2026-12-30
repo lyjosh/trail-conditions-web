@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { serveBasemapFixture } from './map-fixture'
 
 test.skip(!process.env.TRAIL_LIVE_API, 'Requires the seeded Trail Conditions API')
 
 test('searches and filters the real seeded catalog', async ({ page }) => {
+  await serveBasemapFixture(page)
   await page.goto('/')
   const results = page.getByRole('complementary', { name: 'Search results' })
   await page.getByRole('searchbox', { name: 'Search by name' }).fill('hurricane hill')
@@ -15,15 +17,71 @@ test('searches and filters the real seeded catalog', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Trail filters' })
   await dialog.getByLabel('Region').fill('Mount Rainier')
   await dialog.getByLabel('Route type').selectOption('loop')
+  const filteredMarkers = page.waitForResponse((response) => {
+    const { pathname, searchParams } = new URL(response.url())
+    return response.ok() && pathname === '/api/trails/map' && searchParams.get('mode') === 'trails' && !searchParams.has('q') &&
+      searchParams.get('region') === 'Mount Rainier' && searchParams.get('route_type') === 'loop'
+  })
   await dialog.getByRole('button', { name: 'Apply filters' }).click()
   await expect(results.getByRole('link', { name: 'View Nisqually Vista Trail details' })).toBeVisible()
   await expect(results.getByRole('link', { name: 'View Skyline Trail Loop details' })).toHaveCount(0)
+  const { features } = await (await filteredMarkers).json() as { features: { id: string }[] }
+  const ids = features.map(({ id }) => id)
+  expect(ids).toContain('trailhead:nisqually-vista')
+  expect(ids).not.toContain('trailhead:skyline-trail-loop')
   await page.getByRole('button', { name: 'Peaks', exact: true }).click()
   await expect(results.getByRole('button', { name: /Summit Mount Rainier/ })).toBeVisible()
 })
 
+test('restores a shared search after visiting a trail and reloading', async ({ page }) => {
+  const search = '/?q=nisqually&region=Mount+Rainier&route_type=loop&view=list&sort=distance&order=desc'
+  await page.goto(search)
+  await page.getByRole('link', { name: 'View Nisqually Vista Trail details' }).click()
+  await page.getByRole('link', { name: 'Explore trails' }).click()
+  await expect(page).toHaveURL((url) => url.pathname + url.search === search)
+  await page.reload()
+  await expect(page.getByRole('searchbox')).toHaveValue('nisqually')
+  await expect(page.getByRole('button', { name: 'Filters (2)' })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Sort trails' })).toHaveValue('distance')
+  await expect(page.getByRole('button', { name: 'List only' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('applies a map area and an approximate browser location to the catalog', async ({ page, context }) => {
+  await serveBasemapFixture(page)
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ longitude: -121.74, latitude: 46.78 })
+  await page.goto('/?q=nisqually')
+  const results = page.getByRole('complementary', { name: 'Search results' })
+  await page.getByRole('button', { name: 'Search this area' }).click()
+  await expect(page).toHaveURL((url) => url.searchParams.has('west'))
+  await expect(results.getByRole('link', { name: 'View Nisqually Vista Trail details' })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear search area' }).click()
+  await expect(page).toHaveURL((url) => !url.searchParams.has('west'))
+  await page.getByRole('button', { name: 'Near me' }).click()
+  await expect(page).toHaveURL((url) => url.searchParams.get('south') === '46.55')
+  await expect(results.getByRole('link', { name: 'View Nisqually Vista Trail details' })).toBeVisible()
+  await page.getByRole('searchbox').fill('hurricane hill')
+  await expect(results.getByText('No trails match this search.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear search area' }).click()
+  await expect(results.getByRole('link', { name: 'View Hurricane Hill details' })).toBeVisible()
+})
+
+test('keeps the results page in history and resets it for a new search', async ({ page }) => {
+  await page.goto('/?view=list&page=2')
+  const results = page.getByRole('complementary', { name: 'Search results' })
+  await expect(results.getByText(/^13–24 of /)).toBeVisible()
+  await page.getByRole('button', { name: 'Next results' }).click()
+  await expect(page).toHaveURL((url) => url.searchParams.get('page') === '3')
+  await expect(results.getByText(/^25–36 of /)).toBeVisible()
+  await page.goBack()
+  await expect(results.getByText(/^13–24 of /)).toBeVisible()
+  await page.getByRole('searchbox').fill('nisqually')
+  await expect(page).toHaveURL((url) => !url.searchParams.has('page'))
+  await expect(results.getByRole('link', { name: 'View Nisqually Vista Trail details' })).toBeVisible()
+})
 
 test('selects actual routes and focuses mapped points', async ({ page }) => {
+  await serveBasemapFixture(page)
   await page.goto('/')
   const map = page.getByRole('region', { name: 'Topographic map of Washington' })
   await expect(map).toHaveAttribute('data-map-ready', 'true', { timeout: 25_000 })

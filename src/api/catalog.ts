@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import type { components, paths } from './schema.generated'
 import { isStatus, request, withQuery } from './client'
 
@@ -40,7 +40,6 @@ export const catalog = {
     queryKey: ['trails', 'viewport', query],
     queryFn: ({ signal }) => request<Schemas['ViewportFeatures']>(withQuery('/trails/map', query ?? {}), { signal }),
     enabled: query !== null,
-    placeholderData: keepPreviousData,
     staleTime: 120_000,
     refetchOnWindowFocus: false,
   }),

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowUpRight, Backpack, MapPin, Mountain, Route, TrendingUp } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { accountQuery, type Units } from '../../api/accounts'
 import { catalog } from '../../api/catalog'
 import { errorMessage, isStatus } from '../../api/client'
@@ -14,6 +14,8 @@ import type { Selection } from './selection'
 
 export function TrailDetailPage() {
   const slug = useParams().slug ?? ''
+  const { state } = useLocation()
+  const exploreSearch = typeof state?.exploreSearch === 'string' ? state.exploreSearch : ''
   const account = useQuery(accountQuery)
   const trail = useQuery(catalog.trail(slug))
   const route = useQuery(catalog.route(slug))
@@ -32,7 +34,7 @@ export function TrailDetailPage() {
 
   return (
     <div className="page trail-page">
-      <Link className="back-link" to="/"><ArrowLeft size={17} aria-hidden /> Explore trails</Link>
+      <Link className="back-link" to={{ pathname: '/', search: exploreSearch }}><ArrowLeft size={17} aria-hidden /> Explore trails</Link>
       {trail.isPending ? <Status>Loading trail…</Status> : trail.error || !trail.data ? (
         <div className="detail-notice">
           <h1>{isStatus(trail.error, 404) ? 'Trail not found' : 'Trail unavailable'}</h1>

@@ -3,12 +3,14 @@ import { useQuery } from '@tanstack/react-query'
 import type { FeatureCollection, Point, LineString } from 'geojson'
 import { LocateFixed, MapPin, Mountain, X } from 'lucide-react'
 import { LngLatBounds, type GeoJSONSource, type Map as LibreMap, type MapLayerMouseEvent } from 'maplibre-gl'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { catalog, type MapFeature, type ViewportQuery } from '../../api/catalog'
 import { errorMessage } from '../../api/client'
 import { Button, Status, buttonClass } from '../../components/ui'
 import type { Selection } from '../catalog/selection'
+import type { MapFilters, SearchArea } from '../catalog/explore-search'
 import { washingtonBounds } from './config'
+import type { CatalogMapProps } from './map-view'
 import { TrailPreview, type HoveredTrail } from './trail-preview'
 
 const markers = 'viewport-markers'
@@ -41,11 +43,7 @@ function markersData(features: MapFeature[]): FeatureCollection<Point, MarkerDat
 
 function buildLayers(map: LibreMap) {
   if (map.getSource(markers)) return
-  map.addSource(markers, { type: 'geojson', data: empty<Point>(), cluster: true, clusterRadius: 34, clusterMaxZoom: 11,
-    clusterProperties: {
-      trail_count: ['+', ['case', ['==', ['get', 'kind'], 'trailhead'], 1, 0]],
-    },
-  })
+  map.addSource(markers, { type: 'geojson', data: empty<Point>(), cluster: true, clusterRadius: 34, clusterMaxZoom: 11 })
   map.addSource(footprints, { type: 'geojson', data: empty<LineString>() })
   map.addSource(selectedPoint, { type: 'geojson', data: empty<Point>() })
   map.addLayer({
@@ -63,9 +61,9 @@ function buildLayers(map: LibreMap) {
       'circle-stroke-color': '#f5f0dd', 'circle-stroke-width': 3 },
   })
   map.addLayer({
-    id: 'cluster-trail-count', type: 'symbol', source: markers, filter: ['has', 'point_count'],
+    id: 'cluster-marker-count', type: 'symbol', source: markers, filter: ['has', 'point_count'],
     layout: {
-      'text-field': ['to-string', ['get', 'trail_count']],
+      'text-field': ['to-string', ['get', 'point_count']],
       'text-font': ['Noto Sans Regular'],
       'text-size': 13,
       'text-allow-overlap': true,
@@ -116,15 +114,33 @@ function useViewport(map: LibreMap, enabled: boolean) {
     const listener = map.on('moveend', update)
     return () => { clearTimeout(timer); listener.unsubscribe() }
   }, [map, enabled])
-  return useQuery(catalog.viewport(enabled ? box : null))
+  return enabled ? box : null
 }
 
-export function MapLayers({ map, selection, onSelect, viewport = true }:
-  { map: LibreMap; selection: Selection | null; onSelect?: (selection: Selection | null) => void; viewport?: boolean }) {
+function filteredViewport(box: ViewportQuery | null, area?: SearchArea, filters?: MapFilters): ViewportQuery | null {
+  if (!box) return null
+  const bounds = area ? {
+    west: Math.max(box.west, area.west), east: Math.min(box.east, area.east),
+    south: Math.max(box.south, area.south), north: Math.min(box.north, area.north),
+  } : box
+  if (bounds.west >= bounds.east || bounds.south >= bounds.north) return null
+  return { ...box, ...bounds, ...(filters?.mode === 'peaks' ? { mode: filters.mode, q: filters.q } : filters) }
+}
+
+export function MapLayers({ map, selection, onSelect, viewport = true, filters, area, onSearchArea }:
+  CatalogMapProps & { map: LibreMap }) {
   const [hovered, setHovered] = useState<HoveredTrail | null>(null)
-  const extent = useViewport(map, viewport)
+  const location = useLocation()
+  const box = useViewport(map, viewport)
+  const extent = useQuery(catalog.viewport(filteredViewport(box, area, filters)))
   const slug = selection?.kind === 'trailhead' && selection.hasRoute !== false ? selection.slug : ''
   const route = useQuery(catalog.route(slug))
+  const { west, south, east, north } = area ?? {}
+
+  useEffect(() => {
+    if (west === undefined || south === undefined || east === undefined || north === undefined) return
+    map.fitBounds([[west, south], [east, north]], { padding: 24, maxZoom: 14.5, duration: motionTime() })
+  }, [map, west, south, east, north])
 
   useEffect(() => {
     buildLayers(map)
@@ -218,6 +234,10 @@ export function MapLayers({ map, selection, onSelect, viewport = true }:
         map.fitBounds(washingtonBounds, { padding: 28, duration: motionTime(), pitch: map.getPitch() })
       }}><LocateFixed size={17} aria-hidden /></Button>}
       <div className="map-results-info">
+        {onSearchArea && <Button className="map-search-area" tone="secondary" onClick={() => {
+          const bounds = viewportQuery(map)
+          if (bounds) onSearchArea({ west: bounds.west, south: bounds.south, east: bounds.east, north: bounds.north })
+        }}>Search this area</Button>}
         {extent.error && viewport && <Status kind="error">{errorMessage(extent.error)}</Status>}
         {extent.data?.truncated && viewport && <Status>Zoom in to see more markers.</Status>}
         {selection && viewport && <div className="map-selection">
@@ -228,10 +248,13 @@ export function MapLayers({ map, selection, onSelect, viewport = true }:
               : selection.kind === 'peak' ? 'Summit' : 'Viewpoint'}</p>
             {selection.source && selection.sourceUrl && <a href={selection.sourceUrl} className="source-link">{selection.source}</a>}
           </div>
-          {selection.kind === 'trailhead' && <Link to={`/trails/${selection.slug}`} className={buttonClass('primary')}>View trail</Link>}
+          {selection.kind === 'trailhead' && <Link to={`/trails/${selection.slug}`} state={{ exploreSearch: location.search }} className={buttonClass('primary')}>View trail</Link>}
           {onSelect && <Button tone="plain" aria-label="Clear selected map feature" onClick={() => onSelect(null)}><X size={17} aria-hidden /></Button>}
         </div>}
-        {viewport && <div className="map-legend" aria-label="Map legend"><span><MapPin size={14} aria-hidden /> Trailheads</span><span><Mountain size={15} aria-hidden /> Peaks</span></div>}
+        {viewport && <div className="map-legend" aria-label="Map legend">
+          {filters?.mode !== 'peaks' && <span><MapPin size={14} aria-hidden /> Trailheads</span>}
+          {filters?.mode !== 'trails' && <span><Mountain size={15} aria-hidden /> Peaks</span>}
+        </div>}
         {sources.size > 0 && <div className="map-source-links">
           {[...sources].map(([name, url]) => <a key={name} href={url}>{name}</a>)}
         </div>}

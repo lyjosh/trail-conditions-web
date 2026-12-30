@@ -4,6 +4,8 @@ Explore Washington trails and summits in a searchable list or an interactive top
 
 The frontend uses React, TypeScript, Vite, MapLibre and Recharts. The sibling `trail-conditions-api` repository provides the FastAPI, PostGIS and Redis services.
 
+Explore reads the connected database. The bundled API seed includes 154 Washington trails, 153 mapped routes and elevation profiles, and eight summit points. Explore URLs preserve the query, filters, sort order, result page, view, and any area you apply. Use **Search this area** after moving the map, or **Near me** to search an approximate area around your browser location.
+
 ## Local development
 
 On Windows, start the local database, API, and web app with one command from this repository:

@@ -140,6 +140,7 @@ dialog::backdrop { background: #14291ec0; }
 .settings-actions { margin-top: 17px; display: grid; justify-items: start; gap: 8px; }
 
 .explore-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: clamp(18px, 2vw, 25px); }
+.explore-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .explore-grid { display: grid; grid-template-columns: minmax(285px, 365px) minmax(0, 1fr); gap: 20px; }
 .explore-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
 .explore-controls { display: grid; gap: 11px; padding: 15px; }
@@ -199,6 +200,7 @@ dialog::backdrop { background: #14291ec0; }
 
 .map-overview { position: absolute; top: 145px; right: 13px; width: 44px; min-height: 44px; padding: 0; box-shadow: var(--shadow); }
 .map-results-info { position: absolute; bottom: 25px; left: 11px; display: grid; justify-items: start; gap: 5px; max-width: calc(100% - 22px); pointer-events: none; }
+.map-search-area { pointer-events: auto; }
 .map-selection, .map-legend, .map-source-links { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: .73rem; box-shadow: var(--shadow); }
 .map-selection { display: flex; align-items: center; padding: 9px; gap: 6px; pointer-events: auto; }
 .map-selection strong { font-size: .94rem; }

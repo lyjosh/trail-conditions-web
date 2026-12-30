@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownUp, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Mountain, Route, Search, SlidersHorizontal, TrendingUp } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { accountQuery, type Units } from '../../api/accounts'
-import { catalog, type PeakResult, type TrailResult, type TrailSearch } from '../../api/catalog'
+import { catalog, type PeakResult, type TrailResult } from '../../api/catalog'
 import { errorMessage } from '../../api/client'
 import { Button, Status } from '../../components/ui'
 import { CatalogMap } from '../map'
-import { FiltersDialog, type TrailFilters } from './filters'
+import { FiltersDialog } from './filters'
+import { areaKeys, filterKeys, nearbyArea, pageSize, readArea, readFilters, readSort,
+  type MapFilters, type ResultMode, type SearchArea } from './explore-search'
 import { difficultyLabels, distanceText, elevationText, routeLabels } from './format'
 import type { Selection } from './selection'
 
-type ResultMode = 'trails' | 'peaks'
-const pageSize = 12
+type SearchUpdate = (values: Record<string, string | number | null | undefined>, replace?: boolean) => void
 
 function TrailCard({ trail, units, active, onSelect }: {
   trail: TrailResult; units: Units; active: boolean; onSelect?: () => void
 }) {
   const Select = onSelect ? 'button' : 'div'
+  const location = useLocation()
   return (
     <article className={`result-card ${active ? 'result-card--selected' : ''}`}>
       <Select className="result-select" type={onSelect ? 'button' : undefined} aria-pressed={onSelect ? active : undefined} onClick={onSelect}>
@@ -35,7 +37,7 @@ function TrailCard({ trail, units, active, onSelect }: {
           </span>}
         </div>
       </Select>
-      <Link to={`/trails/${trail.slug}`} className="result-detail" aria-label={`View ${trail.name} details`}>
+      <Link to={`/trails/${trail.slug}`} state={{ exploreSearch: location.search }} className="result-detail" aria-label={`View ${trail.name} details`}>
         <ArrowUpRight size={19} aria-hidden />
       </Link>
     </article>
@@ -61,42 +63,34 @@ function PeakCard({ peak, units, active, onSelect }: {
   )
 }
 
-function SearchPanel({ selection, select, mode, setMode, mapVisible }: {
-  selection: Selection | null; select: (item: Selection) => void; mode: ResultMode; setMode: (mode: ResultMode) => void; mapVisible: boolean
+function SearchPanel({ selection, select, mapVisible, params, update, criteria, area }: {
+  selection: Selection | null; select: (item: Selection) => void; mapVisible: boolean
+  params: URLSearchParams; update: SearchUpdate; criteria: MapFilters; area?: SearchArea
 }) {
   const units = useQuery(accountQuery).data?.units ?? 'imperial'
 
-  const [text, setText] = useState('')
-  const [q, setQuery] = useState('')
-  const [filters, setFilters] = useState<TrailFilters>({})
+  const { q, mode, ...filters } = criteria
+  const searchText = params.get('q')?.slice(0, 120) ?? ''
   const [filterOpen, showFilters] = useState(false)
   const filterButton = useRef<HTMLButtonElement>(null)
   function closeFilters() {
     showFilters(false)
     window.requestAnimationFrame(() => filterButton.current?.focus())
   }
-  const [pagination, setPagination] = useState({ mode, offset: 0 })
-  const offset = pagination.mode === mode ? pagination.offset : 0
-  const setOffset = (value: number) => setPagination({ mode, offset: value })
-  const [sort, setSort] = useState<NonNullable<TrailSearch['sort_by']>>('name')
-  const [descending, setDescending] = useState(false)
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(text.trim()), 280)
-    return () => clearTimeout(timer)
-  }, [text])
+  const page = Number(params.get('page'))
+  const offset = Number.isInteger(page) && page > 1 && (page - 1) * pageSize <= 10_000 ? (page - 1) * pageSize : 0
+  const setOffset = (value: number) => update({ page: value ? value / pageSize + 1 : null })
+  const sort = readSort(params)
+  const descending = params.get('order') === 'desc'
 
   const order = descending ? 'desc' : 'asc'
-  const trails = useQuery({ ...catalog.trails({ ...filters, q, offset, limit: pageSize, sort_by: sort, sort_order: order }), enabled: mode === 'trails' })
-  const peaks = useQuery({ ...catalog.peaks({ q, offset, limit: pageSize, sort_order: order }), enabled: mode === 'peaks' })
+  const trails = useQuery({ ...catalog.trails({ ...filters, ...area, q, offset, limit: pageSize, sort_by: sort, sort_order: order }), enabled: mode === 'trails' })
+  const peaks = useQuery({ ...catalog.peaks({ ...area, q, offset, limit: pageSize, sort_order: order }), enabled: mode === 'peaks' })
   const result = mode === 'trails' ? trails : peaks
   const total = result.data?.total ?? 0
   const activeCount = Object.values(filters).filter((value) => value != null).length
 
-  function changeMode(next: ResultMode) {
-    setMode(next)
-    setPagination({ mode: next, offset: 0 })
-  }
+  const changeMode = (next: ResultMode) => update({ mode: next === 'peaks' ? next : null, page: null })
 
   return (
     <aside className="explore-panel" aria-label="Search results">
@@ -104,9 +98,10 @@ function SearchPanel({ selection, select, mode, setMode, mapVisible }: {
         <div className="search-row">
           <Search className="search-icon" size={19} aria-hidden />
           <input type="search" aria-label="Search by name" className="control search-input"
-            maxLength={120} placeholder="Search trails and peaks" value={text}
-            onChange={(event) => { setText(event.target.value); setOffset(0) }} />
+            maxLength={120} placeholder="Search trails and peaks" value={searchText}
+            onChange={(event) => update({ q: event.target.value || null, page: null }, true)} />
         </div>
+        {area && <Button tone="plain" onClick={() => update(Object.fromEntries([...areaKeys, 'page'].map((key) => [key, null])))}>Clear search area</Button>}
         <div className="explore-mode">
           <div className="segments" role="group" aria-label="Result type">
             <button type="button" aria-pressed={mode === 'trails'} onClick={() => changeMode('trails')}>Trails</button>
@@ -121,12 +116,12 @@ function SearchPanel({ selection, select, mode, setMode, mapVisible }: {
         <span aria-live="polite">{result.isSuccess ? `${total} ${total === 1 ? mode.slice(0, -1) : mode}` : mode === 'trails' ? 'Trails' : 'Peaks'}</span>
         <div className="sort-row">
           {mode === 'trails' && <select aria-label="Sort trails" value={sort} onChange={(event) => {
-            setSort(event.target.value as typeof sort); setOffset(0)
+            update({ sort: event.target.value === 'name' ? null : event.target.value, page: null })
           }}>
             <option value="name">Name</option><option value="distance">Distance</option><option value="elevation_gain">Elevation gain</option>
           </select>}
           <Button tone="plain" aria-label={descending ? 'Sort ascending' : 'Sort descending'} onClick={() => {
-            setDescending(!descending); setOffset(0)
+            update({ order: descending ? null : 'desc', page: null })
           }}><ArrowDownUp size={16} aria-hidden /></Button>
         </div>
       </div>
@@ -150,35 +145,86 @@ function SearchPanel({ selection, select, mode, setMode, mapVisible }: {
           <Button tone="secondary" disabled={offset === 0} aria-label="Previous results" onClick={() => setOffset(offset - pageSize)}>
             <ChevronLeft size={16} aria-hidden />
           </Button>
-          <span>{offset + 1}–{Math.min(offset + pageSize, total)} of {total}</span>
+          <span>{offset < total ? `${offset + 1}–${Math.min(offset + pageSize, total)} of ${total}` : 'No results on this page'}</span>
           <Button tone="secondary" disabled={offset + pageSize >= total || offset + pageSize > 10_000} aria-label="Next results" onClick={() => setOffset(offset + pageSize)}>
             <ChevronRight size={16} aria-hidden />
           </Button>
         </div>}
       </div>
       {filterOpen && <FiltersDialog value={filters} units={units} onClose={closeFilters}
-        onApply={(next) => { setFilters(next); setOffset(0); closeFilters() }} />}
+        onApply={(next) => {
+          update({ ...Object.fromEntries(filterKeys.map((key) => [key, next[key]])), page: null })
+          closeFilters()
+        }} />}
     </aside>
   )
 }
 
 export function ExplorePage() {
+  const [params, setParams] = useSearchParams()
   const [selection, select] = useState<Selection | null>(null)
-  const [mode, setMode] = useState<ResultMode>('trails')
-  const [mapVisible, setMapVisible] = useState(true)
+  const [locationStatus, setLocationStatus] = useState('')
+  const [locating, setLocating] = useState(false)
+  const query = params.get('q')?.slice(0, 120).trim() ?? ''
+  const [q, setQuery] = useState(query)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(query), 280)
+    return () => clearTimeout(timer)
+  }, [query])
+  const mapVisible = params.get('view') !== 'list'
+  const criteria: MapFilters = { ...readFilters(params), q, mode: params.get('mode') === 'peaks' ? 'peaks' : 'trails' }
+  const area = readArea(params)
+  const update = useCallback<SearchUpdate>((values, replace = false) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      for (const [key, value] of Object.entries(values)) {
+        if (value == null) next.delete(key)
+        else next.set(key, String(value))
+      }
+      return next
+    }, { replace, preventScrollReset: true })
+  }, [setParams])
+  const criteriaKey = JSON.stringify([criteria, area])
+  const [selectionKey, setSelectionKey] = useState('')
   const selectMapFeature = useCallback((item: Selection | null) => {
     select(item)
-    if (item) setMode(item.kind === 'trailhead' ? 'trails' : 'peaks')
-  }, [])
+    setSelectionKey(criteriaKey)
+  }, [criteriaKey])
+  const setArea = (next: SearchArea) => { update({ ...next, page: null }); select(null) }
+  const activeSelection = selectionKey === criteriaKey ? selection : null
+  const latestUpdate = useRef(update)
+  useEffect(() => { latestUpdate.current = update }, [update])
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setLocationStatus('Location is unavailable in this browser.')
+      return
+    }
+    setLocationStatus('')
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      setLocating(false)
+      latestUpdate.current({ ...nearbyArea(coords.longitude, coords.latitude), page: null })
+      select(null)
+    }, () => {
+      setLocating(false)
+      setLocationStatus('Could not get your location. Check your browser permissions or search the map.')
+    }, { timeout: 10_000 })
+  }
   return (
     <div className="page explore-page">
       <div className="explore-heading">
         <h1>Explore Washington</h1>
-        <Button tone="secondary" aria-pressed={!mapVisible} onClick={() => setMapVisible(!mapVisible)}>List only</Button>
+        <div className="explore-actions">
+          <Button tone="secondary" disabled={locating} onClick={locate}>{locating ? 'Finding location…' : 'Near me'}</Button>
+          <Button tone="secondary" aria-pressed={!mapVisible} onClick={() => update({ view: mapVisible ? 'list' : null })}>List only</Button>
+        </div>
       </div>
+      {locationStatus && <Status>{locationStatus}</Status>}
       <div className={mapVisible ? 'explore-grid' : 'explore-grid explore-grid--list'}>
-        <SearchPanel mapVisible={mapVisible} selection={mapVisible ? selection : null} select={select} mode={mode} setMode={setMode} />
-        {mapVisible && <CatalogMap selection={selection} onSelect={selectMapFeature} />}
+        <SearchPanel mapVisible={mapVisible} selection={mapVisible ? activeSelection : null} select={selectMapFeature}
+          params={params} update={update} criteria={criteria} area={area} />
+        {mapVisible && <CatalogMap selection={activeSelection} onSelect={selectMapFeature} filters={criteria} area={area} onSearchArea={setArea} />}
       </div>
     </div>
   )
